@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T14:45:00Z",
+  "updatedAt": "2027-01-01T15:42:00Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
@@ -368,14 +368,17 @@
       "id": "bioshock-2-remastered-ptbr",
       "game": "BioShock 2 Remastered",
       "language": "pt-BR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "changelog": [
-        "Interface, menus, opções, objetivos e mensagens em português",
-        "Legendas e textos de placas, pôsteres e grafites traduzidos"
+        "Tradução atualizada para a Legacy Edition",
+        "15 colecionáveis novos traduzidos: 8 jornais e 7 diários",
+        "Menu Itens de História em português",
+        "Skins e recompensas da Conta 2K e modos de janela traduzidos",
+        "Textos do Minerva's Den traduzidos"
       ],
       "packageType": "zip",
-      "description": "Tradução de fã PT-BR para a versão Steam de BioShock 2 Remastered, com interface, menus, opções, objetivos, mensagens, legendas e textos de inspeção de placas, pôsteres, anúncios, grafites e letreiros.",
-      "releaseUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/tag/v1.0.0",
+      "description": "Tradução de fã PT-BR para a versão Steam de BioShock 2 Remastered (Legacy Edition), com interface, menus, Itens de História, jornais e diários colecionáveis, legendas e textos de inspeção de placas, pôsteres, anúncios, grafites e letreiros.",
+      "releaseUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/tag/v1.1.0",
       "steamAppId": "409720",
       "folderHints": ["BioShock 2 Remastered"],
       "executableHints": ["Bioshock2HD.exe"],
@@ -385,9 +388,9 @@
       "assets": [
         {
           "role": "package",
-          "fileName": "BioShock-2-Remastered-PTBR-v1.0.0.zip",
-          "downloadUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/download/v1.0.0/BioShock-2-Remastered-PTBR-v1.0.0.zip",
-          "sha256": "1A8E5158E482F14EDA00A16F04CE9C48609750B7C81BDACF849CA43CD7441EBE"
+          "fileName": "BioShock-2-Remastered-PTBR-v1.1.0.zip",
+          "downloadUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/download/v1.1.0/BioShock-2-Remastered-PTBR-v1.1.0.zip",
+          "sha256": "2306B7357F349FD34E20A036B6953F98724FBF46CE58BA5FB644C72993F7F8BF"
         }
       ]
     },
