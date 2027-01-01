@@ -53,12 +53,14 @@ public sealed class VampireModService
                 Id = "vampire-conforto",
                 Name = "Vampire Conforto",
                 Version = "1.0.0",
-                Description = "Menu de conforto no F1 dentro da partida, já com o Sem Limite incluso: telas que pulam sozinhas, canto limpo com 20 armas e 20 passivas, XP/ouro ajustáveis e automático nas teclas. O controle é só o F1.",
+                Description = "Menu de conforto no F1 dentro da partida, já com o Sem Limite incluso: telas que pulam sozinhas, canto limpo com 20 armas e 20 passivas, XP/ouro ajustáveis e automático nas teclas. O controle é só o F1. Atenção: na primeira vez, o jogo pode demorar para abrir. O mod ainda está em desenvolvimento e pode ter bugs e queda de desempenho.",
                 Changelog =
                 [
                     "Menu completo no F1, sem câmera longe — já inclui o Sem Limite",
                     "Telas da partida pulam sozinhas com o automático ligado",
                     "Backup automático antes de instalar ou atualizar",
+                    "Na primeira vez, o jogo pode demorar para abrir",
+                    "Mod em desenvolvimento: pode ter bugs e queda de desempenho",
                 ],
                 DllFileName = "VampireConforto.dll",
             },
@@ -91,6 +93,20 @@ public sealed class VampireModService
             var local = known.FirstOrDefault(m => m.Id.Equals(mod.Id, StringComparison.OrdinalIgnoreCase));
             if (local is not null && string.IsNullOrWhiteSpace(mod.DllFileName))
                 mod.DllFileName = local.DllFileName;
+            // Aviso do Conforto sempre na tela, mesmo com catálogo antigo em cache.
+            if (mod.Id.Equals("vampire-conforto", StringComparison.OrdinalIgnoreCase))
+            {
+                const string warning = "Atenção: na primeira vez, o jogo pode demorar para abrir. " +
+                    "O mod ainda está em desenvolvimento e pode ter bugs e queda de desempenho.";
+                if (!mod.Description.Contains("primeira vez", StringComparison.OrdinalIgnoreCase))
+                    mod.Description = (mod.Description.TrimEnd() + " " + warning).Trim();
+                foreach (var line in new[]
+                {
+                    "Na primeira vez, o jogo pode demorar para abrir",
+                    "Mod em desenvolvimento: pode ter bugs e queda de desempenho",
+                })
+                    if (!mod.Changelog.Contains(line)) mod.Changelog.Add(line);
+            }
         }
     }
 

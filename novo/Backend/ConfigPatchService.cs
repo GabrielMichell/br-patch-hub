@@ -77,6 +77,9 @@ public sealed class ConfigPatchService(Action<string> log)
     // "current" = aplicado em todos os perfis; senão "none".
     public string GetStatus() => IsApplied(FindUserCfgs()) ? "current" : "none";
 
+    // Backup criado ao aplicar: sinal de que o patch passou pelo Hub.
+    public bool HasBackup() => FindUserCfgs().Any(c => File.Exists(c + BackupSuffix));
+
     public string VerifyLine()
     {
         var cfgs = FindUserCfgs();

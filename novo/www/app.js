@@ -7,7 +7,7 @@ function send(cmd, data) { if (bridge) bridge.postMessage(Object.assign({cmd}, d
 // Dados de demonstração (só fora do app, para conferir o visual):
 // nomes/versões reais do catálogo, sem nenhum dado inventado de hardware.
 const SAMPLE = {
-  appVersion: "3.3.1", connected: true, lastCheck: "01/01/2027 15:03", generalStatus: "Tudo atualizado!",
+  appVersion: "3.3.2", connected: true, lastCheck: "01/01/2027 15:03", generalStatus: "Tudo atualizado!",
   config: {scanSteamOnStartup:true,checkCatalogOnStartup:true,confirmBeforeInstallOrRemove:true,showTechnicalLogOnError:true,checkAppUpdateOnStartup:true,notifyTranslationUpdates:true,automaticBackup:true},
   games: [
     ["alice-madness-returns-ptbr","Alice: Madness Returns","1.0.0","19680","available",false],
@@ -40,8 +40,8 @@ const SAMPLE = {
     installedVersion: state === "installed" ? version : "", sizeBytes: 0,
     mods: id === "vampire-survivors" ? [
       {id:"vampire-conforto",name:"Vampire Conforto",version:"1.0.0",status:"current",icon:"assets/mod-conforto.png",
-       description:"Menu de conforto no F1 dentro da partida, já com o Sem Limite incluso: telas que pulam sozinhas, canto limpo com 20 armas e 20 passivas, XP/ouro ajustáveis e automático nas teclas. O controle é só o F1.",
-       changelog:["Menu completo no F1, sem câmera longe — já inclui o Sem Limite","Telas da partida pulam sozinhas com o automático ligado","Backup automático antes de instalar ou atualizar"]},
+       description:"Menu de conforto no F1 dentro da partida, já com o Sem Limite incluso: telas que pulam sozinhas, canto limpo com 20 armas e 20 passivas, XP/ouro ajustáveis e automático nas teclas. O controle é só o F1. Atenção: na primeira vez, o jogo pode demorar para abrir. O mod ainda está em desenvolvimento e pode ter bugs e queda de desempenho.",
+       changelog:["Menu completo no F1, sem câmera longe — já inclui o Sem Limite","Telas da partida pulam sozinhas com o automático ligado","Backup automático antes de instalar ou atualizar","Na primeira vez, o jogo pode demorar para abrir","Mod em desenvolvimento: pode ter bugs e queda de desempenho"]},
       {id:"vampire-liberar-tudo",name:"Vampire Liberar Tudo",version:"0.1.18",status:"current",icon:"assets/mod-liberar-tudo.png",
        description:"Libera personagens, armas e conquistas do jogo: entre na tela de Segredos e aperte F11. O Hub faz backup do save antes de instalar.",
        changelog:["F11 na tela de Segredos libera tudo de uma vez","Backup do save antes de instalar","Desinstalar pelo Hub volta o jogo ao normal"]}
@@ -157,7 +157,6 @@ function renderList() {
           ${g.hasTranslation
             ? `<span class="badge badge-avail">${g.state === "update" ? "Atualização Disponível" : isInstalled(g) ? "Tradução Instalada" : "Tradução Disponível"}</span>`
             : `<span class="badge badge-mods">${g.mods.length} MODS</span>`}
-          ${g.modsSoon ? '<span class="badge badge-mods">Mods em breve</span>' : ""}
         </div>
       </div>
     </div>`).join("") || '<div class="empty-note">Nenhum jogo encontrado com esse filtro.</div>';
@@ -303,6 +302,7 @@ function modRow(g, m, withCheck) {
     <img class="mod-ico" src="${esc(m.icon || "assets/tab-mods.png")}" alt="">
     <div class="mod-info"><h4>${esc(m.name)} <span class="game-ver">v${esc(m.version)}</span> ${statusBadge}</h4>
       <p>${esc(m.description)}</p>
+      ${m.id === "vampire-conforto" ? `<p class="mod-warning"><b>Atenção:</b> na primeira vez, o jogo pode demorar para abrir. O mod ainda está em desenvolvimento e pode ter bugs e queda de desempenho.</p>` : ""}
       ${m.available === false && m.status !== "current" ? "<p><b>Indisponível por enquanto:</b> o pacote deste mod ainda não foi publicado no GitHub. Quando sair no catálogo, ele fica instalável aqui sozinho.</p>" : ""}
       ${m.changelog && m.changelog.length ? `<ul>${m.changelog.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
     </div>
@@ -440,7 +440,7 @@ function renderHelp(screen) {
     ["3. Instalar", "Clique no botão verde grande. Antes de mexer em qualquer arquivo, o Hub faz backup automático dos originais e confere o download (SHA-256)."],
     ["4. Atualizar", "Quando sair versão nova, o jogo aparece como Atualizável e o botão verde vira Atualizar. Suas configurações e saves ficam intactos."],
     ["5. Verificar Arquivos", "Confere se os arquivos instalados estão certinhos, comparando com o registro da instalação. Use se o jogo se comportar estranho depois de uma atualização dele."],
-    ["6. Restaurar e desinstalar", "Restaurar Original volta o jogo exatamente como estava usando o backup. Desinstalar remove a tradução ou o mod escolhido, sem quebrar os outros."],
+    ["6. Restaurar e desinstalar", "Restaurar Original volta o jogo exatamente como estava usando o backup. Desinstalar remove a tradução e todos os mods instalados pelo Hub neste jogo. Na tela de mods, cada mod também pode sair separado."],
     ["7. Jogo não encontrado?", "Clique em Localizar jogo manualmente e aponte a pasta onde o jogo está instalado. O Hub lembra dela nas próximas vezes."],
     ["8. Backup sempre", "Toda instalação guarda os arquivos originais antes. Se algo der errado, dá para voltar atrás com segurança — e a Steam ainda pode verificar os arquivos do jogo."]
   ];
@@ -481,7 +481,7 @@ $("#restoreBtn").onclick = async () => {
 $("#removeBtn").onclick = async () => {
   const g = game();
   if (await confirmModal("Desinstalar?", g.hasTranslation
-      ? "A tradução sai e os arquivos originais voltam do backup."
+      ? "A tradução e todos os mods instalados pelo Hub neste jogo saem, e os arquivos originais voltam do backup."
       : "Todos os mods instalados pelo Hub neste jogo serão removidos.", "Desinstalar"))
     send("uninstall", {gameId: g.id});
 };
@@ -499,8 +499,8 @@ $("#topSearch").oninput = e => { $("#sideSearch").value = e.target.value; onSear
 $("#sideSearch").oninput = e => { $("#topSearch").value = e.target.value; onSearch(e.target.value); };
 
 function renderAll() {
-  $("#appVersion").textContent = "v" + (state.appVersion || "3.3.1");
-  $("#footRight").innerHTML = `v${esc(state.appVersion || "3.3.1")} &nbsp;•&nbsp; ${state.connected ? "Conectado ao GitHub" : "Sem conexão — usando catálogo guardado"} &nbsp;•&nbsp; <button id="logLink2">Ver log</button>`;
+  $("#appVersion").textContent = "v" + (state.appVersion || "3.3.2");
+  $("#footRight").innerHTML = `v${esc(state.appVersion || "3.3.2")} &nbsp;•&nbsp; ${state.connected ? "Conectado ao GitHub" : "Sem conexão — usando catálogo guardado"} &nbsp;•&nbsp; <button id="logLink2">Ver log</button>`;
   $("#logLink2").onclick = () => send("showLog", {});
   renderFilters(); renderList(); renderDetail();
   if (view !== "biblioteca") showView(view);

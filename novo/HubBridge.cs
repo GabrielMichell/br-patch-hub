@@ -668,48 +668,73 @@ public sealed class HubBridge
         finally { _busy = false; }
     }
 
+    // Restaurar/Desinstalar remove TUDO do jogo: tradução + todos os mods
+    // instalados pelo Hub (config-patch e DLLs), voltando ao original.
+    // Tenta cada componente mesmo se outro falhar, e só avisa no fim.
     private async Task RestoreAsync(string gameId, bool uninstallOnly)
     {
         var item = Find(gameId);
         if (item is null || _busy) return;
         var gamePath = _foundPaths.GetValueOrDefault(item.Id) ??
-                       _storage.Installed.GetValueOrDefault(item.Id)?.GamePath;
+                       _storage.Installed.GetValueOrDefault(item.Id)?.GamePath ??
+                       _storage.InstalledMods.Values.FirstOrDefault(r =>
+                           r.GameId.Equals(item.Id, StringComparison.OrdinalIgnoreCase) &&
+                           !string.IsNullOrWhiteSpace(r.GamePath))?.GamePath;
         if (!EnsureGameClosed(item, gamePath)) return;
         _busy = true;
         try
         {
             Progress(uninstallOnly ? $"Desinstalando {item.Game}" : $"Restaurando {item.Game}", "Preparando...");
             var notes = new List<string>();
-            if (item.HasTranslation && _storage.Installed.ContainsKey(item.Id))
-            {
-                var result = await _translations.RemoveAsync(item,
-                    new SyncProgress(p => Progress($"Restaurando {item.Game}", p.Message, p.Percent)),
-                    CancellationToken.None);
-                if (result.RequiresSteamRestore)
-                    notes.Add("Alguns arquivos precisarão da verificação da Steam.");
-                Log($"Tradução removida/restaurada: {item.Game}.");
-            }
+            var errors = new List<string>();
+
+            // Mods primeiro: se a tradução der problema, os mods já saíram.
             foreach (var mod in item.EffectiveMods.Where(ConfigPatchService.IsConfigPatch))
             {
-                if (_configPatch.GetStatus() != "current") continue;
-                Progress($"Removendo {mod.Name}", "Voltando o V-Sync ao valor de antes...");
-                await Task.Run(() => _configPatch.Restore());
-                notes.Add($"{mod.Name} removido (V-Sync voltou ao valor de antes).");
-                Log($"Mod removido: {mod.Name}.");
+                if (_configPatch.GetStatus() != "current" && !_configPatch.HasBackup()) continue;
+                try
+                {
+                    Progress($"Removendo {mod.Name}", "Voltando o V-Sync ao valor de antes...");
+                    await Task.Run(() => _configPatch.Restore());
+                    notes.Add($"{mod.Name} removido (V-Sync voltou ao valor de antes).");
+                    Log($"Mod removido: {mod.Name}.");
+                }
+                catch (Exception ex) { errors.Add($"{mod.Name}: {ex.Message}"); }
             }
-            var installedMods = item.EffectiveMods
+            var dllMods = item.EffectiveMods
                 .Where(m => !ConfigPatchService.IsConfigPatch(m) && gamePath is not null &&
-                            _vampireMods.GetStatus(gamePath, m) != VampireModService.ModStatus.NotInstalled)
+                            (_vampireMods.GetStatus(gamePath, m) != VampireModService.ModStatus.NotInstalled ||
+                             _storage.FindModRecord(item.Id, m.Id) is not null))
                 .ToList();
-            foreach (var mod in installedMods)
+            foreach (var mod in dllMods)
             {
-                await _vampireMods.UninstallAsync(item, mod, gamePath!,
-                    new SyncProgress(p => Progress($"Removendo {mod.Name}", p.Message, p.Percent)),
-                    CancellationToken.None);
-                Log($"Mod removido: {mod.Name}.");
+                try
+                {
+                    await _vampireMods.UninstallAsync(item, mod, gamePath!,
+                        new SyncProgress(p => Progress($"Removendo {mod.Name}", p.Message, p.Percent)),
+                        CancellationToken.None);
+                    Log($"Mod removido: {mod.Name}.");
+                }
+                catch (Exception ex) { errors.Add($"{mod.Name}: {ex.Message}"); }
+            }
+            if (item.HasTranslation && _storage.Installed.ContainsKey(item.Id))
+            {
+                try
+                {
+                    var result = await _translations.RemoveAsync(item,
+                        new SyncProgress(p => Progress($"Restaurando {item.Game}", p.Message, p.Percent)),
+                        CancellationToken.None);
+                    if (result.RequiresSteamRestore)
+                        notes.Add("Alguns arquivos precisarão da verificação da Steam.");
+                    Log($"Tradução removida/restaurada: {item.Game}.");
+                }
+                catch (Exception ex) { errors.Add($"Tradução: {ex.Message}"); }
             }
             _verificationRequired.Remove(item.Id);
-            Done((uninstallOnly ? "Desinstalado." : "Jogo restaurado ao original.") +
+            if (errors.Count > 0)
+                throw new InvalidOperationException(
+                    "Parte da remoção não concluiu: " + string.Join(" ", errors));
+            Done((uninstallOnly ? "Desinstalado: tradução e mods removidos." : "Jogo restaurado ao original.") +
                  (notes.Count > 0 ? " " + string.Join(" ", notes) : ""));
         }
         finally { _busy = false; PushState(); }

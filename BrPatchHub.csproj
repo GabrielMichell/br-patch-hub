@@ -13,7 +13,7 @@
     <Description>Hub de traduções, correções e mods para jogos em Português Brasileiro</Description>
     <Company>Gabriel Michel</Company>
     <Authors>Gabriel Michel</Authors>
-    <Version>3.3.0</Version>
+    <Version>3.3.2</Version>
     <ApplicationManifest>novo\app.manifest</ApplicationManifest>
     <ApplicationIcon>br-patch-hub.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -29,7 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Hub novo (v3.3.0): só o código em novo\ entra na build oficial. -->
+    <!-- Hub novo (v3.3.2): só o código em novo\ entra na build oficial. -->
     <Compile Include="novo\**\*.cs" />
     <!-- Tela nova (HTML/CSS/JS) e artes, embutidas no exe único.
          Declaradas uma a uma (igual ao csproj local): adicionar recurso

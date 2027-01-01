@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T21:33:56Z",
+  "updatedAt": "2027-01-01T22:53:40Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
@@ -666,9 +666,13 @@
           "id": "vampire-conforto",
           "name": "Vampire Conforto",
           "version": "1.0.0",
-          "description": "Menu de conforto no F1, já com o Sem Limite incluso.",
+          "description": "Menu de conforto no F1 dentro da partida, já com o Sem Limite incluso: telas que pulam sozinhas, canto limpo com 20 armas e 20 passivas, XP/ouro ajustáveis e automático nas teclas. O controle é só o F1. Atenção: na primeira vez, o jogo pode demorar para abrir. O mod ainda está em desenvolvimento e pode ter bugs e queda de desempenho.",
           "changelog": [
-            "Primeira publicação pelo catálogo do Hub, com backup automático"
+            "Menu completo no F1, sem câmera longe — já inclui o Sem Limite",
+            "Telas da partida pulam sozinhas com o automático ligado",
+            "Backup automático antes de instalar ou atualizar",
+            "Na primeira vez, o jogo pode demorar para abrir",
+            "Mod em desenvolvimento: pode ter bugs e queda de desempenho"
           ],
           "releaseUrl": "https://github.com/GabrielMichell/vampire-conforto/releases/tag/v1.0.0",
           "downloadUrl": "https://github.com/GabrielMichell/vampire-conforto/releases/download/v1.0.0/vampire-conforto-v1.0.0.zip",
