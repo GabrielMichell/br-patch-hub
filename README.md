@@ -2,7 +2,9 @@
 
 Aplicativo desktop para pesquisar traduções e instalá-las diretamente em jogos da Steam, sem abrir outro instalador.
 
-Versão oficial atual: **v3.2.6**.
+Versão oficial atual: **v3.3.0**.
+
+Novidades da v3.3.0: visual novo, biblioteca com traduções e mods pelo catálogo online (só tradução, só mod ou os dois), capa automática da Steam, backup/restauração seguros e atualização automática do próprio Hub. Nenhum mod vai dentro do programa: cada mod é baixado do GitHub e conferido por SHA-256 antes de instalar.
 
 ## O que esta base faz
 

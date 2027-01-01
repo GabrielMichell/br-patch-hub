@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,26 +8,49 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>BR Patch Hub</AssemblyName>
+    <RootNamespace>BrPatchHub</RootNamespace>
     <Product>BR Patch Hub</Product>
     <Description>Hub de traduções, correções e mods para jogos em Português Brasileiro</Description>
-    <Company>Gabriel Michel e Fl4sh9174</Company>
-    <Authors>Gabriel Michel; Fl4sh9174</Authors>
-    <Version>3.2.6</Version>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Company>Gabriel Michel</Company>
+    <Authors>Gabriel Michel</Authors>
+    <Version>3.3.0</Version>
+    <ApplicationManifest>novo\app.manifest</ApplicationManifest>
     <ApplicationIcon>br-patch-hub.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="brand-header.png" LogicalName="BrPatchHub.logo.png" />
-    <EmbeddedResource Include="gabriel-michel-logo.png" LogicalName="BrPatchHub.gabriel-logo.png" />
-    <EmbeddedResource Include="br-patch-hub.ico" LogicalName="BrPatchHub.app.ico" />
-    <EmbeddedResource Include="ui-icons.png" LogicalName="BrPatchHub.ui-icons.png" />
-    <EmbeddedResource Include="status-icons.png" LogicalName="BrPatchHub.status-icons.png" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Hub novo (v3.3.0): só o código em novo\ entra na build oficial. -->
+    <Compile Include="novo\**\*.cs" />
+    <EmbeddedResource Include="novo\www\app.css" LogicalName="www/app.css" />
+    <EmbeddedResource Include="novo\www\app.js" LogicalName="www/app.js" />
+    <EmbeddedResource Include="novo\www\index.html" LogicalName="www/index.html" />
     <Content Include="catalog.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
+
+  <ItemGroup>
+    <Reference Remove="Microsoft.Web.WebView2.Wpf" />
+  </ItemGroup>
+
+  <!-- As artes binárias ficam em .b64 (texto) no repositório e são
+       decodificadas na build, antes de virarem recursos embutidos. -->
+  <Target Name="DecodeHubAssets" BeforeTargets="PrepareForBuild;AssignTargetPaths;CoreCompile">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\novo\decode-assets.ps1&quot; -Root &quot;$(MSBuildProjectDirectory)&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="novo\www\assets\*.png;novo\www\assets\*.jpg" LogicalName="www/assets/%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
