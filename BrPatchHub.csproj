@@ -31,9 +31,37 @@
   <ItemGroup>
     <!-- Hub novo (v3.3.0): só o código em novo\ entra na build oficial. -->
     <Compile Include="novo\**\*.cs" />
+    <!-- Tela nova (HTML/CSS/JS) e artes, embutidas no exe único.
+         Declaradas uma a uma (igual ao csproj local): adicionar recurso
+         dentro de target gerava CS1508 (recurso duplicado) na publicação. -->
     <EmbeddedResource Include="novo\www\app.css" LogicalName="www/app.css" />
     <EmbeddedResource Include="novo\www\app.js" LogicalName="www/app.js" />
     <EmbeddedResource Include="novo\www\index.html" LogicalName="www/index.html" />
+    <EmbeddedResource Include="novo\www\assets\action-desinstalar.png" LogicalName="www/assets/action-desinstalar.png" />
+    <EmbeddedResource Include="novo\www\assets\action-restaurar.png" LogicalName="www/assets/action-restaurar.png" />
+    <EmbeddedResource Include="novo\www\assets\action-verificar.png" LogicalName="www/assets/action-verificar.png" />
+    <EmbeddedResource Include="novo\www\assets\app-logo.png" LogicalName="www/assets/app-logo.png" />
+    <EmbeddedResource Include="novo\www\assets\banner-alice.jpg" LogicalName="www/assets/banner-alice.jpg" />
+    <EmbeddedResource Include="novo\www\assets\banner-lucidity.jpg" LogicalName="www/assets/banner-lucidity.jpg" />
+    <EmbeddedResource Include="novo\www\assets\counter-available.png" LogicalName="www/assets/counter-available.png" />
+    <EmbeddedResource Include="novo\www\assets\counter-games.png" LogicalName="www/assets/counter-games.png" />
+    <EmbeddedResource Include="novo\www\assets\counter-installed.png" LogicalName="www/assets/counter-installed.png" />
+    <EmbeddedResource Include="novo\www\assets\cover-lucidity.jpg" LogicalName="www/assets/cover-lucidity.jpg" />
+    <EmbeddedResource Include="novo\www\assets\gm-logo.png" LogicalName="www/assets/gm-logo.png" />
+    <EmbeddedResource Include="novo\www\assets\menu-ajuda.png" LogicalName="www/assets/menu-ajuda.png" />
+    <EmbeddedResource Include="novo\www\assets\menu-biblioteca.png" LogicalName="www/assets/menu-biblioteca.png" />
+    <EmbeddedResource Include="novo\www\assets\menu-config.png" LogicalName="www/assets/menu-config.png" />
+    <EmbeddedResource Include="novo\www\assets\menu-escanear.png" LogicalName="www/assets/menu-escanear.png" />
+    <EmbeddedResource Include="novo\www\assets\mod-conforto.png" LogicalName="www/assets/mod-conforto.png" />
+    <EmbeddedResource Include="novo\www\assets\mod-liberar-tudo.png" LogicalName="www/assets/mod-liberar-tudo.png" />
+    <EmbeddedResource Include="novo\www\assets\mod-metro-anti-travamento.png" LogicalName="www/assets/mod-metro-anti-travamento.png" />
+    <EmbeddedResource Include="novo\www\assets\puzzle.png" LogicalName="www/assets/puzzle.png" />
+    <EmbeddedResource Include="novo\www\assets\steam.png" LogicalName="www/assets/steam.png" />
+    <EmbeddedResource Include="novo\www\assets\tab-arquivos.png" LogicalName="www/assets/tab-arquivos.png" />
+    <EmbeddedResource Include="novo\www\assets\tab-comunidade.png" LogicalName="www/assets/tab-comunidade.png" />
+    <EmbeddedResource Include="novo\www\assets\tab-mods.png" LogicalName="www/assets/tab-mods.png" />
+    <EmbeddedResource Include="novo\www\assets\tab-traducao.png" LogicalName="www/assets/tab-traducao.png" />
+    <!-- Mods NÃO vão embutidos: o Hub baixa cada mod do GitHub pelo catálogo. -->
     <Content Include="catalog.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
@@ -45,12 +73,10 @@
   </ItemGroup>
 
   <!-- As artes binárias ficam em .b64 (texto) no repositório e são
-       decodificadas na build, antes de virarem recursos embutidos. -->
-  <Target Name="DecodeHubAssets" BeforeTargets="PrepareForBuild;AssignTargetPaths;CoreCompile">
+       decodificadas na build, antes de virarem recursos embutidos.
+       O target só decodifica; os recursos já estão declarados acima. -->
+  <Target Name="DecodeHubAssets" BeforeTargets="PrepareForBuild">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\novo\decode-assets.ps1&quot; -Root &quot;$(MSBuildProjectDirectory)&quot;" />
-    <ItemGroup>
-      <EmbeddedResource Include="novo\www\assets\*.png;novo\www\assets\*.jpg" LogicalName="www/assets/%(Filename)%(Extension)" />
-    </ItemGroup>
   </Target>
 
 </Project>
