@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T15:42:00Z",
+  "updatedAt": "2027-01-01T16:45:00Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
@@ -16,10 +16,17 @@
       "description": "Pacote interno da tradução PT-BR. O BR Patch Hub baixa e extrai automaticamente as quatro partes necessárias.",
       "releaseUrl": "https://github.com/GabrielMichell/lucius-ii-ptbr/releases/tag/v1.0.0",
       "steamAppId": "296830",
-      "folderHints": ["LuciusII"],
-      "executableHints": ["LuciusII.exe"],
+      "folderHints": [
+        "LuciusII"
+      ],
+      "executableHints": [
+        "LuciusII.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -61,10 +68,17 @@
       "description": "Pacote manual instalado diretamente na pasta Stories Untold_Data, com backup dos arquivos substituídos.",
       "releaseUrl": "https://github.com/GabrielMichell/stories-untold-ptbr/releases/tag/v1.0.0",
       "steamAppId": "558420",
-      "folderHints": ["Stories Untold"],
-      "executableHints": ["Stories Untold.exe"],
+      "folderHints": [
+        "Stories Untold"
+      ],
+      "executableHints": [
+        "Stories Untold.exe"
+      ],
       "install": [
-        { "from": "Stories Untold_Data", "to": "Stories Untold_Data" }
+        {
+          "from": "Stories Untold_Data",
+          "to": "Stories Untold_Data"
+        }
       ],
       "assets": [
         {
@@ -94,10 +108,17 @@
           "sha256": "c8c876aa605d0653c2e7c1d2a5f528b833b9126526b1e35a1d88e39ede7c8542"
         }
       ],
-      "folderHints": ["Lucius III"],
-      "executableHints": ["Lucius3.exe"],
+      "folderHints": [
+        "Lucius III"
+      ],
+      "executableHints": [
+        "Lucius3.exe"
+      ],
       "install": [
-        { "from": "Lucius3_Data", "to": "Lucius3_Data" }
+        {
+          "from": "Lucius3_Data",
+          "to": "Lucius3_Data"
+        }
       ],
       "assets": [
         {
@@ -121,8 +142,12 @@
       "description": "Pacote manual interno. O BR Patch Hub cria o backup e aplica o complemento nos arquivos VFS sem executar o instalador.",
       "releaseUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/tag/v1.0.0",
       "steamAppId": "43160",
-      "folderHints": ["Metro Last Light"],
-      "executableHints": ["MetroLL.exe"],
+      "folderHints": [
+        "Metro Last Light"
+      ],
+      "executableHints": [
+        "MetroLL.exe"
+      ],
       "operations": [
         {
           "type": "append",
@@ -160,10 +185,17 @@
       "description": "Pacote manual interno da versão v1.1, instalado diretamente na pasta Visibility03_Data.",
       "releaseUrl": "https://github.com/GabrielMichell/the-survey-ptbr/releases/tag/v1.1",
       "steamAppId": "547910",
-      "folderHints": ["The Survey"],
-      "executableHints": ["Visibility03.exe"],
+      "folderHints": [
+        "The Survey"
+      ],
+      "executableHints": [
+        "Visibility03.exe"
+      ],
       "install": [
-        { "from": "Visibility03_Data", "to": "Visibility03_Data" }
+        {
+          "from": "Visibility03_Data",
+          "to": "Visibility03_Data"
+        }
       ],
       "assets": [
         {
@@ -186,10 +218,17 @@
       "description": "Tradução PT-BR de Lucius, com 26 arquivos de textos e localização traduzidos.",
       "releaseUrl": "https://github.com/GabrielMichell/lucius-ptbr/releases/tag/v1.0.0",
       "steamAppId": "218640",
-      "folderHints": ["Lucius"],
-      "executableHints": ["Lucius.exe"],
+      "folderHints": [
+        "Lucius"
+      ],
+      "executableHints": [
+        "Lucius.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -213,10 +252,17 @@
       "description": "Tradução PT-BR com menus, opções, avisos, textos de jogo e legendas de diálogos; inclui os pacotes de localização CookedPC necessários para as legendas e a fonte com suporte aos caracteres acentuados.",
       "releaseUrl": "https://github.com/GabrielMichell/alice-madness-returns-ptbr/releases/tag/v1.0.0",
       "steamAppId": "19680",
-      "folderHints": ["Alice Madness Returns"],
-      "executableHints": ["AliceMadnessReturns.exe"],
+      "folderHints": [
+        "Alice Madness Returns"
+      ],
+      "executableHints": [
+        "AliceMadnessReturns.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -240,10 +286,17 @@
       "description": "Tradução autoral PT-BR para a versão Steam, com menus, opções, missões, objetivos, aulas, atividades, mensagens gerais, créditos e recursos de legenda existentes.",
       "releaseUrl": "https://github.com/GabrielMichell/bully-scholarship-edition-ptbr/releases/tag/v1.0.0",
       "steamAppId": "12200",
-      "folderHints": ["Bully Scholarship Edition"],
-      "executableHints": ["Bully.exe"],
+      "folderHints": [
+        "Bully Scholarship Edition"
+      ],
+      "executableHints": [
+        "Bully.exe"
+      ],
       "install": [
-        { "from": "Config", "to": "Config" }
+        {
+          "from": "Config",
+          "to": "Config"
+        }
       ],
       "assets": [
         {
@@ -258,26 +311,36 @@
       "id": "need-for-speed-most-wanted-2012-ptbr",
       "game": "Need for Speed(TM) Most Wanted (2012)",
       "language": "pt-BR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "changelog": [
-        "Menus, objetivos, eventos e mensagens em português",
-        "Rádios, descrições de Mods e créditos traduzidos"
+        "Revisão geral da tradução: nomes de ruas e lugares padronizados, rótulos básicos traduzidos e termos do jogo consistentes (JACK SPOT, POWERSHOT).",
+        "Nomes de músicas e artistas restaurados; legendas do rádio da polícia retraduzidas por inteiro.",
+        "Correção dos quadrados: Õ/õ, travessão e aspas curvas trocados por caracteres que as fontes do jogo desenham.",
+        "Botões encurtados para caber nas caixas (REPETIR, RECORDE).",
+        "Aviso: o letreiro de dicas do Autolog vem do servidor da EA em inglês e não pode ser traduzido pelos arquivos do jogo."
       ],
       "packageType": "zip",
       "description": "Tradução autoral PT-BR para a versão Steam, com menus, opções, objetivos, eventos, mensagens, rádios, descrições de Mods, créditos e recursos de texto existentes no idioma original.",
-      "releaseUrl": "https://github.com/GabrielMichell/need-for-speed-most-wanted-2012-ptbr/releases/tag/v1.0.0",
+      "releaseUrl": "https://github.com/GabrielMichell/need-for-speed-most-wanted-2012-ptbr/releases/tag/v1.1.0",
       "steamAppId": "1262560",
-      "folderHints": ["Need for Speed(TM) Most Wanted"],
-      "executableHints": ["NFS13.exe"],
+      "folderHints": [
+        "Need for Speed(TM) Most Wanted"
+      ],
+      "executableHints": [
+        "NFS13.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
           "role": "package",
-          "fileName": "Need-for-Speed-Most-Wanted-2012-PTBR-v1.0.0.zip",
-          "downloadUrl": "https://github.com/GabrielMichell/need-for-speed-most-wanted-2012-ptbr/releases/download/v1.0.0/Need-for-Speed-Most-Wanted-2012-PTBR-v1.0.0.zip",
-          "sha256": "4953d3ffc5ba068b64385bbe1106376d3ba4c731af6a61a8c0966ef776620344"
+          "fileName": "Need-for-Speed-Most-Wanted-2012-PTBR-v1.1.0.zip",
+          "downloadUrl": "https://github.com/GabrielMichell/need-for-speed-most-wanted-2012-ptbr/releases/download/v1.1.0/Need-for-Speed-Most-Wanted-2012-PTBR-v1.1.0.zip",
+          "sha256": "368786b3cb2389f32cc5481cc96a6bb31adf8f9057136eda0b7e003079c3be47"
         }
       ]
     },
@@ -295,10 +358,17 @@
       "description": "Tradução autoral PT-BR para a versão Steam dos três jogos da Crash Bandicoot N. Sane Trilogy, com menus, tutoriais, telas de resultados, carregamentos, nomes de fases, dicas e textos de interface. As falas das cutscenes não possuem linhas e temporização disponíveis nos arquivos originais e não fazem parte desta versão.",
       "releaseUrl": "https://github.com/GabrielMichell/crash-bandicoot-n-sane-trilogy-ptbr/releases/tag/v1.0.0",
       "steamAppId": "731490",
-      "folderHints": ["Crash Bandicoot - N Sane Trilogy"],
-      "executableHints": ["CrashBandicootNSaneTrilogy.exe"],
+      "folderHints": [
+        "Crash Bandicoot - N Sane Trilogy"
+      ],
+      "executableHints": [
+        "CrashBandicootNSaneTrilogy.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -322,10 +392,17 @@
       "description": "Tradução autoral PT-BR para a versão Steam de Lucidity, com interface, menus, textos de jogo, telas de ajuda, cartões de tutorial e instruções interativas. O áudio, vídeos e executável permanecem originais.",
       "releaseUrl": "https://github.com/GabrielMichell/lucidity-ptbr/releases/tag/v1.0.0",
       "steamAppId": "32410",
-      "folderHints": ["Lucidity"],
-      "executableHints": ["Lucidity.exe"],
+      "folderHints": [
+        "Lucidity"
+      ],
+      "executableHints": [
+        "Lucidity.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -350,10 +427,17 @@
       "description": "Tradução de fã PT-BR para a versão Steam de LEGO Harry Potter: Years 1-4. O prompt Press any key / button to start permanece em inglês por limitação técnica do layout MenuStaticFlash e recompressão LZ2K não validada.",
       "releaseUrl": "https://github.com/GabrielMichell/lego-harry-potter-years-1-4-ptbr/releases/tag/v1.0.0",
       "steamAppId": "21130",
-      "folderHints": ["LEGO Harry Potter"],
-      "executableHints": ["LEGOHarryPotter.exe"],
+      "folderHints": [
+        "LEGO Harry Potter"
+      ],
+      "executableHints": [
+        "LEGOHarryPotter.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -380,10 +464,17 @@
       "description": "Tradução de fã PT-BR para a versão Steam de BioShock 2 Remastered (Legacy Edition), com interface, menus, Itens de História, jornais e diários colecionáveis, legendas e textos de inspeção de placas, pôsteres, anúncios, grafites e letreiros.",
       "releaseUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/tag/v1.1.0",
       "steamAppId": "409720",
-      "folderHints": ["BioShock 2 Remastered"],
-      "executableHints": ["Bioshock2HD.exe"],
+      "folderHints": [
+        "BioShock 2 Remastered"
+      ],
+      "executableHints": [
+        "Bioshock2HD.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -410,10 +501,17 @@
       "description": "Tradução de fã PT-BR para a versão Steam de BioShock Remastered (Legacy Edition), com interface, menus, Itens de História, diários, jornais colecionáveis, legendas da introdução e legendas de comentários.",
       "releaseUrl": "https://github.com/GabrielMichell/bioshock-remastered-ptbr/releases/tag/v1.1.0",
       "steamAppId": "409710",
-      "folderHints": ["BioShock Remastered"],
-      "executableHints": ["BioshockHD.exe"],
+      "folderHints": [
+        "BioShock Remastered"
+      ],
+      "executableHints": [
+        "BioshockHD.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -438,10 +536,17 @@
       "description": "Tradução de fã PT-BR para a versão Steam de Resident Evil 0, com menus, opções, textos de jogo, manuais, notas, diários, relatórios, folhetos e legendas das cutscenes.",
       "releaseUrl": "https://github.com/GabrielMichell/resident-evil-0-ptbr/releases/tag/v1.0.0",
       "steamAppId": "339340",
-      "folderHints": ["Resident Evil 0"],
-      "executableHints": ["re0hd.exe"],
+      "folderHints": [
+        "Resident Evil 0"
+      ],
+      "executableHints": [
+        "re0hd.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -465,10 +570,18 @@
       "description": "Tradução de fã PT-BR para Resident Evil Biohazard HD REMASTER, com textos de jogo, menus, opções, interface, inventário, arquivos, questionário inicial e textos gráficos incorporados.",
       "releaseUrl": "https://github.com/GabrielMichell/resident-evil-hd-remaster-ptbr/releases/tag/v1.0.0",
       "steamAppId": "304240",
-      "folderHints": ["Resident Evil Biohazard HD REMASTER", "Resident Evil"],
-      "executableHints": ["bhd.exe"],
+      "folderHints": [
+        "Resident Evil Biohazard HD REMASTER",
+        "Resident Evil"
+      ],
+      "executableHints": [
+        "bhd.exe"
+      ],
       "install": [
-        { "from": ".", "to": "game" }
+        {
+          "from": ".",
+          "to": "game"
+        }
       ],
       "assets": [
         {
@@ -481,4 +594,3 @@
     }
   ]
 }
-
