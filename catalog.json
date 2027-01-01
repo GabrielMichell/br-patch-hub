@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T18:17:12Z",
+  "updatedAt": "2027-01-01T21:33:56Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
@@ -170,6 +170,24 @@
           "fileName": "Metro-Last-Light-PTBR-v1.1.0-manual.zip",
           "downloadUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/download/v1.1.0/Metro-Last-Light-PTBR-v1.1.0-manual.zip",
           "sha256": "07dfc8728963b422f63a5b8767ff6c4d8733acfa4503067154abb46c8976a859"
+        }
+      ],
+      "mods": [
+        {
+          "id": "metro-last-light-patch-anti-travamento",
+          "name": "Patch Anti-Travamento",
+          "version": "0.1.0",
+          "kind": "config-patch",
+          "description": "Corrige o congelamento na conversa dos refugiados no capítulo Bandits. Liga o V-Sync com backup; instala junto com a tradução ou sozinho.",
+          "changelog": [
+            "Primeira versão pelo catálogo do Hub",
+            "Backup automático da configuração"
+          ],
+          "releaseUrl": "https://github.com/GabrielMichell/metro-last-light-patch-anti-travamento/releases/tag/v0.1.0",
+          "downloadUrl": "https://github.com/GabrielMichell/metro-last-light-patch-anti-travamento/releases/download/v0.1.0/metro-last-light-patch-anti-travamento-v0.1.0.zip",
+          "packageFileName": "metro-last-light-patch-anti-travamento-v0.1.0.zip",
+          "packageSha256": "3e5f644b4ed48fdf6631fbe052ca5d43b139026e9b71dea978c37c5c24fd5c07",
+          "packageSizeBytes": 514
         }
       ]
     },
@@ -627,6 +645,71 @@
         "Primeira versão pública da tradução PT-BR completa: menus, opções, objetivos, diário, legendas e diálogos.",
         "13.989 textos traduzidos; nomes de pessoas e lugares mantidos, acentos conferidos nas fontes do jogo.",
         "Instalação pelo BR Patch Hub, com backup antes de aplicar. Jogue com o idioma do jogo em inglês."
+      ]
+    },
+    {
+      "id": "vampire-survivors",
+      "game": "Vampire Survivors",
+      "language": "pt-BR",
+      "version": "",
+      "description": "Mods do Gabriel Michel para o Vampire Survivors. Este jogo não tem tradução no Hub — só mods.",
+      "releaseUrl": "https://github.com/GabrielMichell",
+      "steamAppId": "1794680",
+      "folderHints": [
+        "Vampire Survivors"
+      ],
+      "executableHints": [
+        "VampireSurvivors.exe"
+      ],
+      "mods": [
+        {
+          "id": "vampire-conforto",
+          "name": "Vampire Conforto",
+          "version": "1.0.0",
+          "description": "Menu de conforto no F1, já com o Sem Limite incluso.",
+          "changelog": [
+            "Primeira publicação pelo catálogo do Hub, com backup automático"
+          ],
+          "releaseUrl": "https://github.com/GabrielMichell/vampire-conforto/releases/tag/v1.0.0",
+          "downloadUrl": "https://github.com/GabrielMichell/vampire-conforto/releases/download/v1.0.0/vampire-conforto-v1.0.0.zip",
+          "packageFileName": "vampire-conforto-v1.0.0.zip",
+          "packageSha256": "02aa186051a42d1e4d3e95af87f247404286f5948098ae6b170754a764bf0c92",
+          "packageSizeBytes": 1341892,
+          "dllFileName": "VampireConforto.dll",
+          "dllSha256": "e7c29dff84ceab1507b4bc631c5d3995bf2ef9ed698037d83a049a42c685b124",
+          "assets": [
+            {
+              "role": "bepinex",
+              "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.790+4e98359.zip",
+              "downloadUrl": "https://github.com/GabrielMichell/vampire-conforto/releases/download/v1.0.0/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.790+4e98359.zip",
+              "sha256": "7e2c83e38db7744d6457839bc869b311aa29a47517938a3a7643be24d00c72ec"
+            }
+          ]
+        },
+        {
+          "id": "vampire-liberar-tudo",
+          "name": "Vampire Liberar Tudo",
+          "version": "0.1.18",
+          "description": "Libera tudo com F11 na tela de Segredos.",
+          "changelog": [
+            "Primeira publicação pelo catálogo do Hub, com backup automático"
+          ],
+          "releaseUrl": "https://github.com/GabrielMichell/vampire-liberar-tudo/releases/tag/v0.1.18",
+          "downloadUrl": "https://github.com/GabrielMichell/vampire-liberar-tudo/releases/download/v0.1.18/vampire-liberar-tudo-v0.1.18.zip",
+          "packageFileName": "vampire-liberar-tudo-v0.1.18.zip",
+          "packageSha256": "a2d80bcf486b52c3aead44bf683d6ee1c36ce446abe8d555711f037b5752cfaf",
+          "packageSizeBytes": 20557,
+          "dllFileName": "VampireLiberarTudo.dll",
+          "dllSha256": "2648f44ac307493be75f342648e1f3002a2007df879cd62d11adbd364185cfde",
+          "assets": [
+            {
+              "role": "bepinex",
+              "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.790+4e98359.zip",
+              "downloadUrl": "https://github.com/GabrielMichell/vampire-liberar-tudo/releases/download/v0.1.18/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.790+4e98359.zip",
+              "sha256": "7e2c83e38db7744d6457839bc869b311aa29a47517938a3a7643be24d00c72ec"
+            }
+          ]
+        }
       ]
     }
   ]
