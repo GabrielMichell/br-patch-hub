@@ -1,13 +1,17 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T14:30:40Z",
+  "updatedAt": "2027-01-01T14:45:00Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
       "game": "Lucius II",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Primeira versão pública da tradução PT-BR",
+        "Instalação automática pelo BR Patch Hub, com backup dos arquivos originais"
+      ],
       "packageType": "multi-zip",
       "description": "Pacote interno da tradução PT-BR. O BR Patch Hub baixa e extrai automaticamente as quatro partes necessárias.",
       "releaseUrl": "https://github.com/GabrielMichell/lucius-ii-ptbr/releases/tag/v1.0.0",
@@ -49,6 +53,10 @@
       "game": "Stories Untold",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Primeira versão da tradução PT-BR",
+        "Comandos dos terminais aceitam português, sem acentos"
+      ],
       "packageType": "zip",
       "description": "Pacote manual instalado diretamente na pasta Stories Untold_Data, com backup dos arquivos substituídos.",
       "releaseUrl": "https://github.com/GabrielMichell/stories-untold-ptbr/releases/tag/v1.0.0",
@@ -72,6 +80,10 @@
       "game": "Lucius III",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Primeira versão pública da tradução PT-BR",
+        "Instalação pelo BR Patch Hub, com backup dos arquivos substituídos"
+      ],
       "packageType": "zip",
       "description": "Pacote manual instalado diretamente na pasta Lucius3_Data, com backup dos arquivos substituídos.",
       "releaseUrl": "https://github.com/GabrielMichell/lucius-iii-ptbr/releases/tag/v1.0.0",
@@ -101,6 +113,10 @@
       "game": "Metro: Last Light Complete Edition",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Primeira versão pública da tradução PT-BR",
+        "Instalação pelo BR Patch Hub, com backup antes de aplicar"
+      ],
       "packageType": "zip",
       "description": "Pacote manual interno. O BR Patch Hub cria o backup e aplica o complemento nos arquivos VFS sem executar o instalador.",
       "releaseUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/tag/v1.0.0",
@@ -135,6 +151,11 @@
       "game": "The Survey",
       "language": "pt-BR",
       "version": "1.1",
+      "changelog": [
+        "Corrige a entrada numérica e a confirmação da senha no celular",
+        "Tela de dicas traduzida",
+        "Contador ajustado para não sobrepor o texto"
+      ],
       "packageType": "zip",
       "description": "Pacote manual interno da versão v1.1, instalado diretamente na pasta Visibility03_Data.",
       "releaseUrl": "https://github.com/GabrielMichell/the-survey-ptbr/releases/tag/v1.1",
@@ -158,6 +179,9 @@
       "game": "Lucius",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Tradução PT-BR com 26 arquivos de textos e localização traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução PT-BR de Lucius, com 26 arquivos de textos e localização traduzidos.",
       "releaseUrl": "https://github.com/GabrielMichell/lucius-ptbr/releases/tag/v1.0.0",
@@ -181,6 +205,10 @@
       "game": "Alice: Madness Returns",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Menus, opções, avisos e textos de jogo em português",
+        "Legendas de diálogos traduzidas, com fonte para os acentos"
+      ],
       "packageType": "zip",
       "description": "Tradução PT-BR com menus, opções, avisos, textos de jogo e legendas de diálogos; inclui os pacotes de localização CookedPC necessários para as legendas e a fonte com suporte aos caracteres acentuados.",
       "releaseUrl": "https://github.com/GabrielMichell/alice-madness-returns-ptbr/releases/tag/v1.0.0",
@@ -204,6 +232,10 @@
       "game": "Bully: Scholarship Edition",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Menus, missões, objetivos, aulas e atividades em português",
+        "Mensagens, créditos e legendas existentes traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução autoral PT-BR para a versão Steam, com menus, opções, missões, objetivos, aulas, atividades, mensagens gerais, créditos e recursos de legenda existentes.",
       "releaseUrl": "https://github.com/GabrielMichell/bully-scholarship-edition-ptbr/releases/tag/v1.0.0",
@@ -227,6 +259,10 @@
       "game": "Need for Speed(TM) Most Wanted (2012)",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Menus, objetivos, eventos e mensagens em português",
+        "Rádios, descrições de Mods e créditos traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução autoral PT-BR para a versão Steam, com menus, opções, objetivos, eventos, mensagens, rádios, descrições de Mods, créditos e recursos de texto existentes no idioma original.",
       "releaseUrl": "https://github.com/GabrielMichell/need-for-speed-most-wanted-2012-ptbr/releases/tag/v1.0.0",
@@ -250,6 +286,11 @@
       "game": "Crash Bandicoot™ N. Sane Trilogy",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Os três jogos da coletânea em português",
+        "Menus, tutoriais, resultados, carregamentos, nomes de fases, dicas e interface traduzidos",
+        "Falas das cutscenes ficam fora desta versão"
+      ],
       "packageType": "zip",
       "description": "Tradução autoral PT-BR para a versão Steam dos três jogos da Crash Bandicoot N. Sane Trilogy, com menus, tutoriais, telas de resultados, carregamentos, nomes de fases, dicas e textos de interface. As falas das cutscenes não possuem linhas e temporização disponíveis nos arquivos originais e não fazem parte desta versão.",
       "releaseUrl": "https://github.com/GabrielMichell/crash-bandicoot-n-sane-trilogy-ptbr/releases/tag/v1.0.0",
@@ -273,6 +314,10 @@
       "game": "Lucidity",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Interface, menus e textos de jogo em português",
+        "Telas de ajuda, cartões de tutorial e instruções interativas traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução autoral PT-BR para a versão Steam de Lucidity, com interface, menus, textos de jogo, telas de ajuda, cartões de tutorial e instruções interativas. O áudio, vídeos e executável permanecem originais.",
       "releaseUrl": "https://github.com/GabrielMichell/lucidity-ptbr/releases/tag/v1.0.0",
@@ -324,6 +369,10 @@
       "game": "BioShock 2 Remastered",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Interface, menus, opções, objetivos e mensagens em português",
+        "Legendas e textos de placas, pôsteres e grafites traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução de fã PT-BR para a versão Steam de BioShock 2 Remastered, com interface, menus, opções, objetivos, mensagens, legendas e textos de inspeção de placas, pôsteres, anúncios, grafites e letreiros.",
       "releaseUrl": "https://github.com/GabrielMichell/bioshock-2-remastered-ptbr/releases/tag/v1.0.0",
@@ -347,6 +396,13 @@
       "game": "BioShock Remastered",
       "language": "pt-BR",
       "version": "1.1.0",
+      "changelog": [
+        "Tradução atualizada para a Legacy Edition",
+        "16 colecionáveis novos traduzidos: 9 jornais e 7 diários",
+        "Menu Itens de História em português",
+        "Skins e recompensas da Conta 2K e modos de janela traduzidos",
+        "128 textos novos ou atualizados"
+      ],
       "packageType": "zip",
       "description": "Tradução de fã PT-BR para a versão Steam de BioShock Remastered (Legacy Edition), com interface, menus, Itens de História, diários, jornais colecionáveis, legendas da introdução e legendas de comentários.",
       "releaseUrl": "https://github.com/GabrielMichell/bioshock-remastered-ptbr/releases/tag/v1.1.0",
@@ -370,6 +426,11 @@
       "game": "Resident Evil 0",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Menus, opções e textos de jogo em português",
+        "Manuais, notas, diários, relatórios e folhetos traduzidos",
+        "Legendas das cutscenes em português"
+      ],
       "packageType": "zip",
       "description": "Tradução de fã PT-BR para a versão Steam de Resident Evil 0, com menus, opções, textos de jogo, manuais, notas, diários, relatórios, folhetos e legendas das cutscenes.",
       "releaseUrl": "https://github.com/GabrielMichell/resident-evil-0-ptbr/releases/tag/v1.0.0",
@@ -393,6 +454,10 @@
       "game": "Resident Evil",
       "language": "pt-BR",
       "version": "1.0.0",
+      "changelog": [
+        "Textos de jogo, menus, opções e interface em português",
+        "Inventário, arquivos e questionário inicial traduzidos"
+      ],
       "packageType": "zip",
       "description": "Tradução de fã PT-BR para Resident Evil Biohazard HD REMASTER, com textos de jogo, menus, opções, interface, inventário, arquivos, questionário inicial e textos gráficos incorporados.",
       "releaseUrl": "https://github.com/GabrielMichell/resident-evil-hd-remaster-ptbr/releases/tag/v1.0.0",
