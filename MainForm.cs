@@ -65,6 +65,8 @@ public sealed class MainForm : Form
         // true quando a imagem é a capa baixada da Steam; false = logo do Hub
         // (reserva), que deve caber inteira sem corte.
         public bool HasCoverArt { get; set; }
+        private Image? _blurSource;
+        private Bitmap? _blurBitmap;
         public CoverView() { DoubleBuffered = true; BackColor = Panel; SizeMode = PictureBoxSizeMode.Normal; }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -74,9 +76,10 @@ public sealed class MainForm : Form
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             if (UniformFrame)
             {
-                // Todas as capas ocupam o mesmo quadro (460x215): a arte preenche
-                // o quadro com corte central proporcional (cover-fit), sem esticar
-                // nem encolher por bordas escuras — mesmo tamanho visual pra todas.
+                // Todas as capas ocupam o mesmo quadro (460x215) e aparecem
+                // INTEIRAS, sem corte e sem esticar: a arte escolhida já tem a
+                // proporção do quadro; se um dia só houver arte de outra
+                // proporção, ela cabe inteira com o fundo desfocado dela mesma.
                 const float frameAspect = 460f / 215f;
                 var width = (float)ClientSize.Width; var height = width / frameAspect;
                 if (height > ClientSize.Height) { height = ClientSize.Height; width = height * frameAspect; }
@@ -89,17 +92,52 @@ public sealed class MainForm : Form
                     e.Graphics.DrawImage(Image, new RectangleF(frame.X + (frame.Width - logoWidth) / 2f, frame.Y + (frame.Height - logoHeight) / 2f, logoWidth, logoHeight), logoSource, GraphicsUnit.Pixel);
                     return;
                 }
-                var sourceAspect = Image.Width / (float)Image.Height;
-                RectangleF crop;
-                if (sourceAspect > frameAspect) { var cropWidth = Image.Height * frameAspect; crop = new RectangleF((Image.Width - cropWidth) / 2f, 0, cropWidth, Image.Height); }
-                else { var cropHeight = Image.Width / frameAspect; crop = new RectangleF(0, (Image.Height - cropHeight) / 2f, Image.Width, cropHeight); }
-                e.Graphics.DrawImage(Image, frame, crop, GraphicsUnit.Pixel);
+                var fitScale = Math.Min(frame.Width / Image.Width, frame.Height / Image.Height);
+                var coverWidth = Image.Width * fitScale; var coverHeight = Image.Height * fitScale;
+                if (coverWidth < frame.Width - 1f || coverHeight < frame.Height - 1f)
+                {
+                    // Arte de outra proporção: fundo é ela mesma desfocada e
+                    // escurecida preenchendo o quadro (aí sim com corte, mas só
+                    // no fundo) e a capa inteira por cima, sem perder título.
+                    var blur = BlurredBackdrop(Image, frameAspect);
+                    if (blur is not null)
+                    {
+                        e.Graphics.DrawImage(blur, frame);
+                        using var shade = new SolidBrush(Color.FromArgb(110, Panel));
+                        e.Graphics.FillRectangle(shade, frame);
+                    }
+                }
+                e.Graphics.DrawImage(Image, new RectangleF(frame.X + (frame.Width - coverWidth) / 2f, frame.Y + (frame.Height - coverHeight) / 2f, coverWidth, coverHeight));
                 return;
             }
             var source = ContentBounds(Image);
             var scale = FitEntireImage ? Math.Min(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height) : Math.Max(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height);
             var drawnWidth = source.Width * scale; var drawnHeight = source.Height * scale;
             e.Graphics.DrawImage(Image, new RectangleF((ClientSize.Width - drawnWidth) / 2f, (ClientSize.Height - drawnHeight) / 2f, drawnWidth, drawnHeight), source, GraphicsUnit.Pixel);
+        }
+        private Bitmap? BlurredBackdrop(Image image, float frameAspect)
+        {
+            if (ReferenceEquals(_blurSource, image) && _blurBitmap is not null) return _blurBitmap;
+            _blurBitmap?.Dispose(); _blurBitmap = null; _blurSource = image;
+            try
+            {
+                // Versão minúscula da arte: ao esticar pro quadro ela vira o
+                // desfoque do fundo, sem custo de filtro a cada pintura.
+                var sourceAspect = image.Width / (float)image.Height;
+                RectangleF crop;
+                if (sourceAspect > frameAspect) { var cropWidth = image.Height * frameAspect; crop = new RectangleF((image.Width - cropWidth) / 2f, 0, cropWidth, image.Height); }
+                else { var cropHeight = image.Width / frameAspect; crop = new RectangleF(0, (image.Height - cropHeight) / 2f, image.Width, cropHeight); }
+                var small = new Bitmap(64, 30);
+                using (var graphics = Graphics.FromImage(small))
+                {
+                    graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    graphics.DrawImage(image, new RectangleF(0, 0, small.Width, small.Height), crop, GraphicsUnit.Pixel);
+                }
+                _blurBitmap = small;
+                return _blurBitmap;
+            }
+            catch { return null; }
         }
         private static Rectangle ContentBounds(Image image)
         {
@@ -251,14 +289,19 @@ public sealed class MainForm : Form
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd($"BR-Patch-Hub/{AppConstants.AppVersion}");
-            // Fonte maior primeiro: main_capsule_2x (1232x706) -> header_2x
-            // (920x430) -> main_capsule (616x353) -> header/appdetails (460x215)
-            // -> endereço antigo -> logo do Hub. Alguns jogos anunciam header_2x
-            // mas entregam o arquivo de 460px, então medimos o que baixou e
-            // ficamos com a maior arte de verdade, sem baixar o resto à toa.
+            // Arte na proporção do quadro (460x215) primeiro, pra capa aparecer
+            // inteira sem cortar título/logo: header_2x real (920x430) ->
+            // header/appdetails (460x215) -> só então main_capsule_2x/main_capsule
+            // (proporção ~1,75, desenhadas inteiras com fundo desfocado) ->
+            // endereço antigo -> logo do Hub. Alguns jogos anunciam header_2x
+            // mas entregam o arquivo de 460px, então medimos o que baixou.
             var candidates = await TryGetStoreCoverUrlsAsync(client, item.SteamAppId);
             var current = await TryGetCurrentCoverUrlAsync(client, item.SteamAppId);
-            if (!string.IsNullOrWhiteSpace(current)) candidates.Add(current);
+            if (!string.IsNullOrWhiteSpace(current))
+            {
+                var capsuleIndex = candidates.FindIndex(url => url.Contains("capsule", StringComparison.OrdinalIgnoreCase));
+                if (capsuleIndex >= 0) candidates.Insert(capsuleIndex, current); else candidates.Add(current);
+            }
             candidates.Add($"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.SteamAppId}/header.jpg");
             Bitmap? best = null;
             foreach (var url in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -269,15 +312,23 @@ public sealed class MainForm : Form
                     if (bytes.Length == 0) continue;
                     using var stream = new MemoryStream(bytes);
                     using var source = Image.FromStream(stream);
-                    if (best is null || source.Width > best.Width || (source.Width == best.Width && source.Height > best.Height))
+                    var frameAspect = Math.Abs(source.Width / (float)source.Height - 460f / 215f) < 0.08f;
+                    if (frameAspect && source.Width >= 460)
+                    {
+                        // Proporção exata do quadro: aceita na hora, sem corte.
+                        var image = new Bitmap(source);
+                        best?.Dispose();
+                        best = image;
+                        break;
+                    }
+                    // Fora da proporção: guarda a maior como reserva e segue
+                    // procurando uma que combine com o quadro.
+                    if (source.Width >= 460 && (best is null || source.Width > best.Width))
                     {
                         var image = new Bitmap(source);
                         best?.Dispose();
                         best = image;
                     }
-                    // 920px+ já é o teto útil; 616px só perde para os 2x, que
-                    // vêm antes na lista — daqui pra frente é só arte menor.
-                    if (best.Width >= 616) break;
                 }
                 catch (OperationCanceledException) when (_closing.IsCancellationRequested) { best?.Dispose(); return null; }
                 catch { }
@@ -305,7 +356,7 @@ public sealed class MainForm : Form
             if (!assets.TryGetProperty("asset_url_format", out var formatElement)) return urls;
             var format = formatElement.GetString();
             if (string.IsNullOrWhiteSpace(format) || !format.Contains("${FILENAME}") || format.Contains("://") || format.Contains("..")) return urls;
-            foreach (var key in new[] { "main_capsule_2x", "header_2x", "main_capsule", "header" })
+            foreach (var key in new[] { "header_2x", "header", "main_capsule_2x", "main_capsule" })
             {
                 if (!assets.TryGetProperty(key, out var element)) continue;
                 var file = element.GetString();
