@@ -2,9 +2,17 @@
 
 Aplicativo desktop para pesquisar traduções e instalá-las diretamente em jogos da Steam, sem abrir outro instalador.
 
-Versão oficial atual: **v3.3.0**.
+Versão oficial atual: **v3.3.2**.
 
-Novidades da v3.3.0: visual novo, biblioteca com traduções e mods pelo catálogo online (só tradução, só mod ou os dois), capa automática da Steam, backup/restauração seguros e atualização automática do próprio Hub. Nenhum mod vai dentro do programa: cada mod é baixado do GitHub e conferido por SHA-256 antes de instalar.
+Novidades da v3.3.2: desinstalar agora remove tradução e mods juntos; avisos do Vampire Conforto (primeira abertura pode demorar; mod em desenvolvimento, pode ter bugs e queda de desempenho); biblioteca sem selo “Mods em breve”. Base da v3.3.0: visual novo, biblioteca com traduções e mods pelo catálogo online (só tradução, só mod ou os dois), capa automática da Steam, backup/restauração seguros e atualização automática do próprio Hub. Nenhum mod vai dentro do programa: cada mod é baixado do GitHub e conferido por SHA-256 antes de instalar.
+
+## Prints
+
+![BR Patch Hub — Alice: Madness Returns](screenshots/hub-alice.png)
+
+![BR Patch Hub — BioShock Remastered](screenshots/hub-bioshock.png)
+
+![BR Patch Hub — Mods do Vampire Survivors](screenshots/hub-vampire-mods.png)
 
 ## O que esta base faz
 
