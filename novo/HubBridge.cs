@@ -179,6 +179,14 @@ public sealed class HubBridge
     private void Done(string? message = null) =>
         SendToPage?.Invoke(JsonSerializer.Serialize(new { type = "done", message }));
 
+    // Progresso síncrono: o Progress<T> do .NET entrega o aviso depois,
+    // fora de ordem — o "100%" chegava DEPOIS do "done" e reabria a
+    // caixinha já fechada, travando a tela. Aqui a ordem é a de chamada.
+    private sealed class SyncProgress(Action<ProgressInfo> handler) : IProgress<ProgressInfo>
+    {
+        public void Report(ProgressInfo value) => handler(value);
+    }
+
     private void Toast(string message) =>
         SendToPage?.Invoke(JsonSerializer.Serialize(new { type = "toast", message }));
 
@@ -305,7 +313,7 @@ public sealed class HubBridge
             Progress("Atualizando o BR Patch Hub", "Baixando a versão nova...",
                 null);
             var downloaded = await _online.DownloadUpdateAsync(manifest, _storage.Root,
-                new Progress<ProgressInfo>(p => Progress("Atualizando o BR Patch Hub", p.Message, p.Percent)),
+                new SyncProgress(p => Progress("Atualizando o BR Patch Hub", p.Message, p.Percent)),
                 CancellationToken.None);
             UpdateInstaller.Start(downloaded, Environment.ProcessPath!, manifest.Sha256);
             Environment.Exit(0);
@@ -487,7 +495,7 @@ public sealed class HubBridge
         if (!EnsureGameClosed(item, gamePath)) return false;
         Progress($"Instalando {item.Game}", "Preparando...");
         await _translations.InstallAsync(item, gamePath,
-            new Progress<ProgressInfo>(p => Progress($"Instalando {item.Game}", p.Message, p.Percent)),
+            new SyncProgress(p => Progress($"Instalando {item.Game}", p.Message, p.Percent)),
             CancellationToken.None);
         _verificationRequired.Remove(item.Id);
         Log($"Tradução instalada: {item.Game} v{item.Version}.");
@@ -568,7 +576,7 @@ public sealed class HubBridge
             }
             Progress($"Instalando {mod.Name}", "Preparando...");
             await _vampireMods.InstallAsync(item, mod, gamePath, renameMelonLoader,
-                new Progress<ProgressInfo>(p => Progress($"Instalando {mod.Name}", p.Message, p.Percent)),
+                new SyncProgress(p => Progress($"Instalando {mod.Name}", p.Message, p.Percent)),
                 CancellationToken.None);
             Log($"Mod instalado: {mod.Name} v{mod.Version}.");
         }
@@ -599,7 +607,7 @@ public sealed class HubBridge
                 }
                 Progress($"Desinstalando {mod.Name}", "Removendo com backup...");
                 await _vampireMods.UninstallAsync(item, mod, gamePath,
-                    new Progress<ProgressInfo>(p => Progress($"Desinstalando {mod.Name}", p.Message, p.Percent)),
+                    new SyncProgress(p => Progress($"Desinstalando {mod.Name}", p.Message, p.Percent)),
                     CancellationToken.None);
                 Log($"Mod desinstalado: {mod.Name}.");
             }
@@ -675,7 +683,7 @@ public sealed class HubBridge
             if (item.HasTranslation && _storage.Installed.ContainsKey(item.Id))
             {
                 var result = await _translations.RemoveAsync(item,
-                    new Progress<ProgressInfo>(p => Progress($"Restaurando {item.Game}", p.Message, p.Percent)),
+                    new SyncProgress(p => Progress($"Restaurando {item.Game}", p.Message, p.Percent)),
                     CancellationToken.None);
                 if (result.RequiresSteamRestore)
                     notes.Add("Alguns arquivos precisarão da verificação da Steam.");
@@ -696,7 +704,7 @@ public sealed class HubBridge
             foreach (var mod in installedMods)
             {
                 await _vampireMods.UninstallAsync(item, mod, gamePath!,
-                    new Progress<ProgressInfo>(p => Progress($"Removendo {mod.Name}", p.Message, p.Percent)),
+                    new SyncProgress(p => Progress($"Removendo {mod.Name}", p.Message, p.Percent)),
                     CancellationToken.None);
                 Log($"Mod removido: {mod.Name}.");
             }

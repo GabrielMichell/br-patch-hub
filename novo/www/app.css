@@ -239,3 +239,7 @@ input{font-family:inherit;color:var(--text);background:none;border:none;outline:
   .game-badges .badge{font-size:10.5px;padding:3px 9px}
   .game-cover{width:66px;height:94px}
 }
+
+.progress-btns{display:flex;justify-content:flex-end;margin-top:14px}
+.progress-btns button{background:#17334d;color:#dcebf7;border:1px solid var(--border2);border-radius:9px;padding:8px 22px;font-size:13.5px;cursor:pointer}
+.progress-btns button:hover{background:#1e4062}

@@ -7,7 +7,7 @@ function send(cmd, data) { if (bridge) bridge.postMessage(Object.assign({cmd}, d
 // Dados de demonstração (só fora do app, para conferir o visual):
 // nomes/versões reais do catálogo, sem nenhum dado inventado de hardware.
 const SAMPLE = {
-  appVersion: "3.3.0", connected: true, lastCheck: "01/01/2027 15:03", generalStatus: "Tudo atualizado!",
+  appVersion: "3.3.1", connected: true, lastCheck: "01/01/2027 15:03", generalStatus: "Tudo atualizado!",
   config: {scanSteamOnStartup:true,checkCatalogOnStartup:true,confirmBeforeInstallOrRemove:true,showTechnicalLogOnError:true,checkAppUpdateOnStartup:true,notifyTranslationUpdates:true,automaticBackup:true},
   games: [
     ["alice-madness-returns-ptbr","Alice: Madness Returns","1.0.0","19680","available",false],
@@ -499,12 +499,19 @@ $("#topSearch").oninput = e => { $("#sideSearch").value = e.target.value; onSear
 $("#sideSearch").oninput = e => { $("#topSearch").value = e.target.value; onSearch(e.target.value); };
 
 function renderAll() {
-  $("#appVersion").textContent = "v" + (state.appVersion || "3.3.0");
-  $("#footRight").innerHTML = `v${esc(state.appVersion || "3.3.0")} &nbsp;•&nbsp; ${state.connected ? "Conectado ao GitHub" : "Sem conexão — usando catálogo guardado"} &nbsp;•&nbsp; <button id="logLink2">Ver log</button>`;
+  $("#appVersion").textContent = "v" + (state.appVersion || "3.3.1");
+  $("#footRight").innerHTML = `v${esc(state.appVersion || "3.3.1")} &nbsp;•&nbsp; ${state.connected ? "Conectado ao GitHub" : "Sem conexão — usando catálogo guardado"} &nbsp;•&nbsp; <button id="logLink2">Ver log</button>`;
   $("#logLink2").onclick = () => send("showLog", {});
   renderFilters(); renderList(); renderDetail();
   if (view !== "biblioteca") showView(view);
 }
+let progressDoneAt = 0, progressCloseTimer = null;
+function hideProgress() {
+  progressDoneAt = Date.now();
+  clearTimeout(progressCloseTimer);
+  $("#progressOverlay").classList.add("hidden");
+}
+$("#progressClose").onclick = hideProgress;
 if (bridge) {
   bridge.addEventListener("message", e => {
     const m = e.data || {};
@@ -513,14 +520,19 @@ if (bridge) {
       if (!state.games.some(g => g.id === selectedId)) selectedId = (state.games[0] || {}).id;
       renderAll();
     } else if (m.type === "progress") {
+      const pct = m.percent == null ? null : Math.max(0, Math.min(100, m.percent));
+      // Aviso de 100% atrasado, chegando depois do fim, não reabre a tela.
+      if (pct >= 100 && $("#progressOverlay").classList.contains("hidden") && Date.now() < progressDoneAt + 3000) return;
       $("#progressOverlay").classList.remove("hidden");
       $("#progressTitle").textContent = m.title || "Trabalhando...";
       $("#progressMsg").textContent = m.message || "";
-      const pct = m.percent == null ? null : Math.max(0, Math.min(100, m.percent));
       $("#progressFill").style.width = (pct == null ? 35 : pct) + "%";
       $("#progressPct").textContent = pct == null ? "" : pct + "%";
+      clearTimeout(progressCloseTimer);
+      // Chegou em 100%: fecha sozinha mesmo se o aviso de fim se perder.
+      if (pct >= 100) progressCloseTimer = setTimeout(hideProgress, 900);
     } else if (m.type === "done") {
-      $("#progressOverlay").classList.add("hidden");
+      hideProgress();
       if (m.message) toast(m.message);
     } else if (m.type === "toast") toast(m.message);
   });

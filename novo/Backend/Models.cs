@@ -191,8 +191,9 @@ public enum InstallationHealth { Healthy, OriginalRestored, Modified }
 public static class AppConstants
 {
     public const string AppName = "BR Patch Hub";
-    public const string AppVersion = "3.3.0";
-    // Versão oficial: atualiza sozinho pelo app-version.json do GitHub.
+    public const string AppVersion = "3.3.1";
+    // Pacote de teste: não se troca sozinho pela versão oficial ao abrir
+    // (só avisa no registro). Nada disso aparece na tela.
     public static readonly bool SuppressSelfUpdate = false;
     public const string AuthorGitHubUrl = "https://github.com/GabrielMichell";
     public const string OfficialRepositoryUrl = "https://github.com/GabrielMichell/br-patch-hub";
