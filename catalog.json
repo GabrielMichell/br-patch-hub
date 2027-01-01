@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "catalogName": "Catálogo do BR Patch Hub",
-  "updatedAt": "2027-01-01T16:45:00Z",
+  "updatedAt": "2027-01-01T18:17:12Z",
   "translations": [
     {
       "id": "lucius-ii-ptbr",
@@ -590,6 +590,41 @@
           "downloadUrl": "https://github.com/GabrielMichell/resident-evil-hd-remaster-ptbr/releases/download/v1.0.0/Resident-Evil-HD-Remaster-PTBR-v1.0.0.zip",
           "sha256": "cb6b26b4fe22cedcfcf837e30bdc14f36e659beb3fe06616ffc464e1be175e61"
         }
+      ]
+    },
+    {
+      "id": "metro-2033-redux-ptbr",
+      "game": "Metro 2033 Redux",
+      "language": "pt-BR",
+      "version": "1.0.0",
+      "packageType": "zip",
+      "description": "Tradução autoral PT-BR para a versão Steam (Next-Gen) de Metro 2033 Redux, com menus, opções, objetivos, diário, legendas, diálogos, armas, itens, conquistas e créditos. Jogue com o idioma do jogo em inglês: a tradução usa o lugar do inglês.",
+      "releaseUrl": "https://github.com/GabrielMichell/metro-2033-redux-ptbr/releases/tag/v1.0.0",
+      "steamAppId": "286690",
+      "folderHints": [
+        "Metro 2033 Redux"
+      ],
+      "executableHints": [
+        "metro.exe"
+      ],
+      "install": [
+        {
+          "from": ".",
+          "to": "game"
+        }
+      ],
+      "assets": [
+        {
+          "role": "package",
+          "fileName": "Metro-2033-Redux-PTBR-v1.0.0.zip",
+          "downloadUrl": "https://github.com/GabrielMichell/metro-2033-redux-ptbr/releases/download/v1.0.0/Metro-2033-Redux-PTBR-v1.0.0.zip",
+          "sha256": "2c40a974642aefec25e583366e9a429f5a3726e95ad8d04dce3e1d2269e6937b"
+        }
+      ],
+      "changelog": [
+        "Primeira versão pública da tradução PT-BR completa: menus, opções, objetivos, diário, legendas e diálogos.",
+        "13.989 textos traduzidos; nomes de pessoas e lugares mantidos, acentos conferidos nas fontes do jogo.",
+        "Instalação pelo BR Patch Hub, com backup antes de aplicar. Jogue com o idioma do jogo em inglês."
       ]
     }
   ]
