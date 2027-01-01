@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão da release (sem o v)"
+        required: true
+        default: "3.2.3"
+      notes:
+        description: "Notas da release"
+        required: false
+        default: "A capa de cada jogo agora vem direto da loja da Steam, sempre atual: se uma empresa trocar a capa, o Hub pega a nova sozinho ao abrir."
+  push:
+    branches: [main]
+    paths: [".github/workflows/release.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version || '3.2.3' }}
+      NOTES: ${{ inputs.notes || 'A capa de cada jogo agora vem direto da loja da Steam, sempre atual: se uma empresa trocar a capa, o Hub pega a nova sozinho ao abrir.' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar se a release já existe
+        id: guard
+        shell: bash
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION já existe, nada a fazer."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar .NET 8
+        if: steps.guard.outputs.exists != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compilar e publicar o executável
+        if: steps.guard.outputs.exists != 'true'
+        shell: bash
+        run: |
+          dotnet publish BrPatchHub.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          ls -la publish
+          cp "publish/BR Patch Hub.exe" "BR-Patch-Hub.exe"
+          ls -la BR-Patch-Hub.exe
+
+      - name: Criar a release
+        if: steps.guard.outputs.exists != 'true'
+        shell: bash
+        run: |
+          gh release create "v$VERSION" BR-Patch-Hub.exe --repo "$GITHUB_REPOSITORY" --title "BR Patch Hub v$VERSION" --notes "$NOTES" --latest --target "$GITHUB_SHA"
