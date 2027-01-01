@@ -2,7 +2,7 @@
 
 Aplicativo desktop para pesquisar traduções e instalá-las diretamente em jogos da Steam, sem abrir outro instalador.
 
-Versão oficial atual: **v3.2.4**.
+Versão oficial atual: **v3.2.5**.
 
 ## O que esta base faz
 

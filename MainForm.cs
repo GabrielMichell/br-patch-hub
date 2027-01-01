@@ -62,11 +62,44 @@ public sealed class MainForm : Form
     {
         public bool FitEntireImage { get; init; }
         public bool UniformFrame { get; init; }
+        // true quando a imagem é a capa baixada da Steam; false = logo do Hub
+        // (reserva), que deve caber inteira sem corte.
+        public bool HasCoverArt { get; set; }
         public CoverView() { DoubleBuffered = true; BackColor = Panel; SizeMode = PictureBoxSizeMode.Normal; }
         protected override void OnPaint(PaintEventArgs e)
         {
-            e.Graphics.Clear(BackColor); if (Image is null) return; e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            var source = ContentBounds(Image); if (UniformFrame) { const float frameAspect = 460f / 215f; var width = (float)ClientSize.Width; var height = width / frameAspect; if (height > ClientSize.Height) { height = ClientSize.Height; width = height * frameAspect; } var frame = new RectangleF((ClientSize.Width - width) / 2f, (ClientSize.Height - height) / 2f, width, height); e.Graphics.DrawImage(Image, frame, source, GraphicsUnit.Pixel); return; } var scale = FitEntireImage ? Math.Min(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height) : Math.Max(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height); var drawnWidth = source.Width * scale; var drawnHeight = source.Height * scale; var destination = new RectangleF((ClientSize.Width - drawnWidth) / 2f, (ClientSize.Height - drawnHeight) / 2f, drawnWidth, drawnHeight); e.Graphics.DrawImage(Image, destination, source, GraphicsUnit.Pixel);
+            e.Graphics.Clear(BackColor); if (Image is null || ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+            e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            if (UniformFrame)
+            {
+                // Todas as capas ocupam o mesmo quadro (460x215): a arte preenche
+                // o quadro com corte central proporcional (cover-fit), sem esticar
+                // nem encolher por bordas escuras — mesmo tamanho visual pra todas.
+                const float frameAspect = 460f / 215f;
+                var width = (float)ClientSize.Width; var height = width / frameAspect;
+                if (height > ClientSize.Height) { height = ClientSize.Height; width = height * frameAspect; }
+                var frame = new RectangleF((ClientSize.Width - width) / 2f, (ClientSize.Height - height) / 2f, width, height);
+                if (!HasCoverArt)
+                {
+                    var logoSource = ContentBounds(Image);
+                    var logoScale = Math.Min(frame.Width / logoSource.Width, frame.Height / logoSource.Height);
+                    var logoWidth = logoSource.Width * logoScale; var logoHeight = logoSource.Height * logoScale;
+                    e.Graphics.DrawImage(Image, new RectangleF(frame.X + (frame.Width - logoWidth) / 2f, frame.Y + (frame.Height - logoHeight) / 2f, logoWidth, logoHeight), logoSource, GraphicsUnit.Pixel);
+                    return;
+                }
+                var sourceAspect = Image.Width / (float)Image.Height;
+                RectangleF crop;
+                if (sourceAspect > frameAspect) { var cropWidth = Image.Height * frameAspect; crop = new RectangleF((Image.Width - cropWidth) / 2f, 0, cropWidth, Image.Height); }
+                else { var cropHeight = Image.Width / frameAspect; crop = new RectangleF(0, (Image.Height - cropHeight) / 2f, Image.Width, cropHeight); }
+                e.Graphics.DrawImage(Image, frame, crop, GraphicsUnit.Pixel);
+                return;
+            }
+            var source = ContentBounds(Image);
+            var scale = FitEntireImage ? Math.Min(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height) : Math.Max(ClientSize.Width / (float)source.Width, ClientSize.Height / (float)source.Height);
+            var drawnWidth = source.Width * scale; var drawnHeight = source.Height * scale;
+            e.Graphics.DrawImage(Image, new RectangleF((ClientSize.Width - drawnWidth) / 2f, (ClientSize.Height - drawnHeight) / 2f, drawnWidth, drawnHeight), source, GraphicsUnit.Pixel);
         }
         private static Rectangle ContentBounds(Image image)
         {
@@ -199,16 +232,16 @@ public sealed class MainForm : Form
     }
     private Control BuildGameCard(Translation item)
     {
-        var state = StateOf(item); var selected = _selected?.Id == item.Id; var card = new Panel { Width = Math.Max(320, _games.ClientSize.Width - 25), Height = 101, Margin = new Padding(0, 0, 0, 7), BackColor = selected ? Color.FromArgb(13, 47, 79) : Panel, Cursor = Cursors.Hand, Padding = new Padding(8) }; card.Paint += (_, e) => { using var pen = new Pen(selected ? Blue : Border, selected ? 2 : 1); e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1); };
-        var t = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = card.BackColor, ColumnCount = 3, RowCount = 3 }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 45)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 25)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 30)); card.Controls.Add(t); var cover = new CoverView { Dock = DockStyle.Fill, FitEntireImage = true, UniformFrame = true, BackColor = card.BackColor, Image = _covers.GetValueOrDefault(item.Id) ?? _brandImage, Margin = new Padding(0, 0, 10, 0) }; t.Controls.Add(cover, 0, 0); t.SetRowSpan(cover, 3); _ = LoadCoverAsync(item, cover); var name = LabelOf(item.Game, 10, FontStyle.Bold, TextMain); t.Controls.Add(name, 1, 0); t.Controls.Add(LabelOf("Steam", 8.5f, FontStyle.Regular, TextMuted), 1, 1); t.Controls.Add(LabelOf(StateText(state), 8.5f, FontStyle.Bold, StateColor(state)), 1, 2); var version = LabelOf($"v{item.Version}", 9, FontStyle.Regular, TextMuted); version.TextAlign = ContentAlignment.TopRight; t.Controls.Add(version, 2, 0); WireCardClicks(card, item); return card;
+        var state = StateOf(item); var selected = _selected?.Id == item.Id; var card = new Panel { Width = Math.Max(320, _games.ClientSize.Width - 25), Height = 112, Margin = new Padding(0, 0, 0, 7), BackColor = selected ? Color.FromArgb(13, 47, 79) : Panel, Cursor = Cursors.Hand, Padding = new Padding(8) }; card.Paint += (_, e) => { using var pen = new Pen(selected ? Blue : Border, selected ? 2 : 1); e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1); };
+        var t = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = card.BackColor, ColumnCount = 3, RowCount = 3 }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 45)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 25)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 30)); card.Controls.Add(t); var cover = new CoverView { Dock = DockStyle.Fill, FitEntireImage = true, UniformFrame = true, HasCoverArt = _covers.ContainsKey(item.Id), BackColor = card.BackColor, Image = _covers.GetValueOrDefault(item.Id) ?? _brandImage, Margin = new Padding(0, 0, 10, 0) }; t.Controls.Add(cover, 0, 0); t.SetRowSpan(cover, 3); _ = LoadCoverAsync(item, cover); var name = LabelOf(item.Game, 10, FontStyle.Bold, TextMain); t.Controls.Add(name, 1, 0); t.Controls.Add(LabelOf("Steam", 8.5f, FontStyle.Regular, TextMuted), 1, 1); t.Controls.Add(LabelOf(StateText(state), 8.5f, FontStyle.Bold, StateColor(state)), 1, 2); var version = LabelOf($"v{item.Version}", 9, FontStyle.Regular, TextMuted); version.TextAlign = ContentAlignment.TopRight; t.Controls.Add(version, 2, 0); WireCardClicks(card, item); return card;
     }
     private async Task LoadCoverAsync(Translation item, PictureBox target)
     {
         if (string.IsNullOrWhiteSpace(item.SteamAppId)) return;
-        if (_covers.TryGetValue(item.Id, out var cached)) { if (!target.IsDisposed) target.Image = cached; return; }
+        if (_covers.TryGetValue(item.Id, out var cached)) { if (!target.IsDisposed) { target.Image = cached; if (target is CoverView cachedView) cachedView.HasCoverArt = true; } return; }
         if (!_coverLoads.TryGetValue(item.Id, out var load)) { load = DownloadCoverAsync(item); _coverLoads[item.Id] = load; }
         var image = await load;
-        if (image is not null) { if (!target.IsDisposed) target.Image = image; }
+        if (image is not null) { if (!target.IsDisposed) { target.Image = image; if (target is CoverView coverView) coverView.HasCoverArt = true; } }
         else if (_coverLoads.TryGetValue(item.Id, out var current) && ReferenceEquals(current, load)) _coverLoads.Remove(item.Id);
     }
 
@@ -218,12 +251,16 @@ public sealed class MainForm : Form
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd($"BR-Patch-Hub/{AppConstants.AppVersion}");
-            var candidates = new List<string>();
-            var highRes = await TryGetHighResCoverUrlAsync(client, item.SteamAppId);
-            if (!string.IsNullOrWhiteSpace(highRes)) candidates.Add(highRes);
+            // Fonte maior primeiro: main_capsule_2x (1232x706) -> header_2x
+            // (920x430) -> main_capsule (616x353) -> header/appdetails (460x215)
+            // -> endereço antigo -> logo do Hub. Alguns jogos anunciam header_2x
+            // mas entregam o arquivo de 460px, então medimos o que baixou e
+            // ficamos com a maior arte de verdade, sem baixar o resto à toa.
+            var candidates = await TryGetStoreCoverUrlsAsync(client, item.SteamAppId);
             var current = await TryGetCurrentCoverUrlAsync(client, item.SteamAppId);
             if (!string.IsNullOrWhiteSpace(current)) candidates.Add(current);
             candidates.Add($"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.SteamAppId}/header.jpg");
+            Bitmap? best = null;
             foreach (var url in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 try
@@ -232,40 +269,53 @@ public sealed class MainForm : Form
                     if (bytes.Length == 0) continue;
                     using var stream = new MemoryStream(bytes);
                     using var source = Image.FromStream(stream);
-                    var image = new Bitmap(source);
-                    _covers[item.Id] = image;
-                    return image;
+                    if (best is null || source.Width > best.Width || (source.Width == best.Width && source.Height > best.Height))
+                    {
+                        var image = new Bitmap(source);
+                        best?.Dispose();
+                        best = image;
+                    }
+                    // 920px+ já é o teto útil; 616px só perde para os 2x, que
+                    // vêm antes na lista — daqui pra frente é só arte menor.
+                    if (best.Width >= 616) break;
                 }
-                catch (OperationCanceledException) when (_closing.IsCancellationRequested) { return null; }
+                catch (OperationCanceledException) when (_closing.IsCancellationRequested) { best?.Dispose(); return null; }
                 catch { }
             }
+            if (best is not null) { _covers[item.Id] = best; return best; }
         }
         catch { }
         return null;
     }
 
-    // A capa "header" da loja tem só 460x215 e borra ao esticar na tela. A mesma
-    // arte existe em dobro (header_2x, 920x430) nos assets da loja; buscamos ela
-    // primeiro e, se não existir, caímos para a capa comum sem quebrar nada.
-    private async Task<string?> TryGetHighResCoverUrlAsync(HttpClient client, string steamAppId)
+    // Assets atuais da loja (IStoreBrowseService/GetItems): é daqui que sai a
+    // capa sempre atual e na maior resolução que a Steam oferece pro jogo.
+    private async Task<List<string>> TryGetStoreCoverUrlsAsync(HttpClient client, string steamAppId)
     {
+        var urls = new List<string>();
         try
         {
-            if (!long.TryParse(steamAppId, out var appId) || appId <= 0) return null;
+            if (!long.TryParse(steamAppId, out var appId) || appId <= 0) return urls;
             var input = "{\"ids\":[{\"appid\":" + appId + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},\"data_request\":{\"include_assets\":true}}";
             var json = await client.GetStringAsync($"https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json={Uri.EscapeDataString(input)}", _closing.Token);
             using var document = JsonDocument.Parse(json);
-            if (!document.RootElement.TryGetProperty("response", out var response)) return null;
-            if (!response.TryGetProperty("store_items", out var items) || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() == 0) return null;
-            if (!items[0].TryGetProperty("assets", out var assets)) return null;
-            if (!assets.TryGetProperty("asset_url_format", out var formatElement) || !assets.TryGetProperty("header_2x", out var headerElement)) return null;
-            var format = formatElement.GetString(); var header = headerElement.GetString();
-            if (string.IsNullOrWhiteSpace(format) || string.IsNullOrWhiteSpace(header)) return null;
-            if (!format.Contains("${FILENAME}") || format.Contains("://") || header.Contains("://") || header.Contains("..")) return null;
-            var url = "https://shared.akamai.steamstatic.com/store_item_assets/" + format.Replace("${FILENAME}", header);
-            return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase) ? url : null;
+            if (!document.RootElement.TryGetProperty("response", out var response)) return urls;
+            if (!response.TryGetProperty("store_items", out var items) || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() == 0) return urls;
+            if (!items[0].TryGetProperty("assets", out var assets)) return urls;
+            if (!assets.TryGetProperty("asset_url_format", out var formatElement)) return urls;
+            var format = formatElement.GetString();
+            if (string.IsNullOrWhiteSpace(format) || !format.Contains("${FILENAME}") || format.Contains("://") || format.Contains("..")) return urls;
+            foreach (var key in new[] { "main_capsule_2x", "header_2x", "main_capsule", "header" })
+            {
+                if (!assets.TryGetProperty(key, out var element)) continue;
+                var file = element.GetString();
+                if (string.IsNullOrWhiteSpace(file) || file.Contains("://") || file.Contains("..")) continue;
+                var url = "https://shared.akamai.steamstatic.com/store_item_assets/" + format.Replace("${FILENAME}", file);
+                if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase)) urls.Add(url);
+            }
         }
-        catch { return null; }
+        catch { }
+        return urls;
     }
 
     private async Task<string?> TryGetCurrentCoverUrlAsync(HttpClient client, string steamAppId)
@@ -291,7 +341,7 @@ public sealed class MainForm : Form
     }
     private Control BuildHero(Translation item)
     {
-        var state = StateOf(item); var installedVersion = _storage.Installed.GetValueOrDefault(item.Id)?.Version; var versionText = state == LibraryState.UpdateAvailable ? $"Instalada: v{installedVersion}   •   Nova: v{item.Version}" : state == LibraryState.VerificationRequired ? $"Versão instalada desconhecida   •   Catálogo: v{item.Version}" : $"v{item.Version}"; var card = Card(); card.Margin = new Padding(0, 0, 0, 10); card.Padding = new Padding(18, 16, 18, 14); var t = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Panel, ColumnCount = 3, RowCount = 4 }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 275)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 54)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 38)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 32)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); card.Controls.Add(t); var cover = new CoverView { Dock = DockStyle.Fill, FitEntireImage = true, UniformFrame = true, Image = _covers.GetValueOrDefault(item.Id) ?? _brandImage, BackColor = Panel, Margin = new Padding(0, 4, 20, 4) }; t.Controls.Add(cover, 0, 0); t.SetRowSpan(cover, 4); _ = LoadCoverAsync(item, cover); t.Controls.Add(LabelOf(item.Game, 23, FontStyle.Bold, TextMain), 1, 0); t.Controls.Add(LabelOf("Tradução PT-BR", 13, FontStyle.Bold, TextMuted), 1, 1); t.Controls.Add(LabelOf($"{versionText}   •   {StateText(state).ToUpperInvariant()}", 8.5f, FontStyle.Bold, StateColor(state)), 1, 2); var authorGold = Color.FromArgb(255, 211, 105); var author = new LinkLabel { Text = "Tradução feita por Gabriel Michel", Dock = DockStyle.Fill, LinkColor = authorGold, ActiveLinkColor = Color.White, VisitedLinkColor = authorGold, BackColor = Panel, Font = new Font("Segoe UI", 9, FontStyle.Bold), TextAlign = ContentAlignment.TopLeft }; author.LinkClicked += (_, _) => OpenUrl(item.ReleaseUrl); t.Controls.Add(author, 1, 3); var status = BuildHeroStatus(item); t.Controls.Add(status, 2, 0); t.SetRowSpan(status, 4); return card;
+        var state = StateOf(item); var installedVersion = _storage.Installed.GetValueOrDefault(item.Id)?.Version; var versionText = state == LibraryState.UpdateAvailable ? $"Instalada: v{installedVersion}   •   Nova: v{item.Version}" : state == LibraryState.VerificationRequired ? $"Versão instalada desconhecida   •   Catálogo: v{item.Version}" : $"v{item.Version}"; var card = Card(); card.Margin = new Padding(0, 0, 0, 10); card.Padding = new Padding(18, 16, 18, 14); var t = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Panel, ColumnCount = 3, RowCount = 4 }; var wideDetail = _detailHost.ClientSize.Width >= 980; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, wideDetail ? 360 : 300)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, wideDetail ? 240 : 220)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 54)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 38)); t.RowStyles.Add(new RowStyle(SizeType.Absolute, 32)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); card.Controls.Add(t); var cover = new CoverView { Dock = DockStyle.Fill, FitEntireImage = true, UniformFrame = true, HasCoverArt = _covers.ContainsKey(item.Id), Image = _covers.GetValueOrDefault(item.Id) ?? _brandImage, BackColor = Panel, Margin = new Padding(0, 2, 16, 2) }; t.Controls.Add(cover, 0, 0); t.SetRowSpan(cover, 4); _ = LoadCoverAsync(item, cover); t.Controls.Add(LabelOf(item.Game, 23, FontStyle.Bold, TextMain), 1, 0); t.Controls.Add(LabelOf("Tradução PT-BR", 13, FontStyle.Bold, TextMuted), 1, 1); t.Controls.Add(LabelOf($"{versionText}   •   {StateText(state).ToUpperInvariant()}", 8.5f, FontStyle.Bold, StateColor(state)), 1, 2); var authorGold = Color.FromArgb(255, 211, 105); var author = new LinkLabel { Text = "Tradução feita por Gabriel Michel", Dock = DockStyle.Fill, LinkColor = authorGold, ActiveLinkColor = Color.White, VisitedLinkColor = authorGold, BackColor = Panel, Font = new Font("Segoe UI", 9, FontStyle.Bold), TextAlign = ContentAlignment.TopLeft }; author.LinkClicked += (_, _) => OpenUrl(item.ReleaseUrl); t.Controls.Add(author, 1, 3); var status = BuildHeroStatus(item); t.Controls.Add(status, 2, 0); t.SetRowSpan(status, 4); return card;
     }
     private Control BuildHeroStatus(Translation item)
     {
