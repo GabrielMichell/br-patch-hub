@@ -22,9 +22,9 @@ jobs:
   release:
     runs-on: windows-latest
     env:
-      VERSION: ${{ inputs.version || '3.2.3' }}
-      NOTES: ${{ inputs.notes || 'A capa de cada jogo agora vem direto da loja da Steam, sempre atual: se uma empresa trocar a capa, o Hub pega a nova sozinho ao abrir.' }}
-      GH_TOKEN: ${{ github.token }}
+      VERSION: "${{ inputs.version || '3.2.3' }}"
+      NOTES: "${{ inputs.notes || 'A capa de cada jogo agora vem direto da loja da Steam, sempre atual: se uma empresa trocar a capa, o Hub pega a nova sozinho ao abrir.' }}"
+      GH_TOKEN: "${{ github.token }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
