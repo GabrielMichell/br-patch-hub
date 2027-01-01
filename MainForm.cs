@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 
 namespace BrPatchHub;
 
@@ -15,6 +16,7 @@ public sealed class MainForm : Form
     private readonly Dictionary<string, LibraryState> _states = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _verificationRequired = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Image> _covers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Task<Image?>> _coverLoads = new(StringComparer.OrdinalIgnoreCase);
     private readonly TextBox _search = new(); private readonly ComboBox _filter = new(); private readonly FlowLayoutPanel _games = new(); private readonly Label _libraryCount = new(); private readonly Label _lastCheck = new(); private readonly Label _generalStatus = new(); private readonly ProgressBar _appUpdateBar = new(); private readonly Label _appUpdatePercent = new(); private readonly Panel _detailHost = new(); private readonly RichTextBox _log = new(); private readonly Panel _logHost = new(); private readonly Button _logToggle = new();
     private readonly Label _summaryCatalog = new(), _summaryInstalled = new(), _summaryUpdates = new(), _summaryAvailable = new(), _summaryMissing = new();
     private readonly Label _legendInstalled = new(), _legendAvailable = new(), _legendUpdates = new(), _legendMissing = new();
@@ -200,7 +202,60 @@ public sealed class MainForm : Form
         var state = StateOf(item); var selected = _selected?.Id == item.Id; var card = new Panel { Width = Math.Max(320, _games.ClientSize.Width - 25), Height = 101, Margin = new Padding(0, 0, 0, 7), BackColor = selected ? Color.FromArgb(13, 47, 79) : Panel, Cursor = Cursors.Hand, Padding = new Padding(8) }; card.Paint += (_, e) => { using var pen = new Pen(selected ? Blue : Border, selected ? 2 : 1); e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1); };
         var t = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = card.BackColor, ColumnCount = 3, RowCount = 3 }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 45)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 25)); t.RowStyles.Add(new RowStyle(SizeType.Percent, 30)); card.Controls.Add(t); var cover = new CoverView { Dock = DockStyle.Fill, FitEntireImage = true, UniformFrame = true, BackColor = card.BackColor, Image = _covers.GetValueOrDefault(item.Id) ?? _brandImage, Margin = new Padding(0, 0, 10, 0) }; t.Controls.Add(cover, 0, 0); t.SetRowSpan(cover, 3); _ = LoadCoverAsync(item, cover); var name = LabelOf(item.Game, 10, FontStyle.Bold, TextMain); t.Controls.Add(name, 1, 0); t.Controls.Add(LabelOf("Steam", 8.5f, FontStyle.Regular, TextMuted), 1, 1); t.Controls.Add(LabelOf(StateText(state), 8.5f, FontStyle.Bold, StateColor(state)), 1, 2); var version = LabelOf($"v{item.Version}", 9, FontStyle.Regular, TextMuted); version.TextAlign = ContentAlignment.TopRight; t.Controls.Add(version, 2, 0); WireCardClicks(card, item); return card;
     }
-    private async Task LoadCoverAsync(Translation item, PictureBox target) { if (string.IsNullOrWhiteSpace(item.SteamAppId) || _covers.ContainsKey(item.Id)) return; try { using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) }; var bytes = await client.GetByteArrayAsync($"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.SteamAppId}/header.jpg", _closing.Token); using var stream = new MemoryStream(bytes); using var source = Image.FromStream(stream); var image = new Bitmap(source); _covers[item.Id] = image; if (!target.IsDisposed) target.Image = image; } catch { } }
+    private async Task LoadCoverAsync(Translation item, PictureBox target)
+    {
+        if (string.IsNullOrWhiteSpace(item.SteamAppId)) return;
+        if (_covers.TryGetValue(item.Id, out var cached)) { if (!target.IsDisposed) target.Image = cached; return; }
+        if (!_coverLoads.TryGetValue(item.Id, out var load)) { load = DownloadCoverAsync(item); _coverLoads[item.Id] = load; }
+        var image = await load;
+        if (image is not null) { if (!target.IsDisposed) target.Image = image; }
+        else if (_coverLoads.TryGetValue(item.Id, out var current) && ReferenceEquals(current, load)) _coverLoads.Remove(item.Id);
+    }
+
+    private async Task<Image?> DownloadCoverAsync(Translation item)
+    {
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd($"BR-Patch-Hub/{AppConstants.AppVersion}");
+            var candidates = new List<string>();
+            var current = await TryGetCurrentCoverUrlAsync(client, item.SteamAppId);
+            if (!string.IsNullOrWhiteSpace(current)) candidates.Add(current);
+            candidates.Add($"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.SteamAppId}/header.jpg");
+            foreach (var url in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    var bytes = await client.GetByteArrayAsync(url, _closing.Token);
+                    if (bytes.Length == 0) continue;
+                    using var stream = new MemoryStream(bytes);
+                    using var source = Image.FromStream(stream);
+                    var image = new Bitmap(source);
+                    _covers[item.Id] = image;
+                    return image;
+                }
+                catch (OperationCanceledException) when (_closing.IsCancellationRequested) { return null; }
+                catch { }
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private async Task<string?> TryGetCurrentCoverUrlAsync(HttpClient client, string steamAppId)
+    {
+        try
+        {
+            var json = await client.GetStringAsync($"https://store.steampowered.com/api/appdetails?appids={Uri.EscapeDataString(steamAppId)}&filters=basic", _closing.Token);
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty(steamAppId, out var entry)) return null;
+            if (!entry.TryGetProperty("success", out var success) || success.ValueKind != JsonValueKind.True) return null;
+            if (!entry.TryGetProperty("data", out var data) || !data.TryGetProperty("header_image", out var header)) return null;
+            var url = header.GetString();
+            return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
+        }
+        catch { return null; }
+    }
     private void WireCardClicks(Control control, Translation item) { control.Click += (_, _) => SelectTranslation(item); foreach (Control child in control.Controls) WireCardClicks(child, item); }
     private void SelectTranslation(Translation item) { if (_busy) return; if (_selected?.Id == item.Id) { ShowDetails(item); return; } _selected = item; RefreshGameList(); ShowDetails(item); }
     private void ShowWelcome() { _detailHost.Controls.Clear(); var welcome = LabelOf("Selecione um jogo na biblioteca para gerenciar sua tradução.", 15, FontStyle.Bold, TextMuted); welcome.Dock = DockStyle.Fill; welcome.TextAlign = ContentAlignment.MiddleCenter; _detailHost.Controls.Add(welcome); }
