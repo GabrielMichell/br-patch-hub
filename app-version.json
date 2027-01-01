@@ -1,7 +1,1 @@
-{
-  "version": "3.2.3",
-  "releaseUrl": "https://github.com/GabrielMichell/br-patch-hub/releases/tag/v3.2.3",
-  "downloadUrl": "https://github.com/GabrielMichell/br-patch-hub/releases/download/v3.2.3/BR-Patch-Hub.exe",
-  "sha256": "B5C101D36721F518295E725179983B8136BCF4312AF510D7049A54E12768241C",
-  "notes": "A capa de cada jogo agora vem direto da loja da Steam, sempre atual: se uma empresa trocar a capa, o Hub pega a nova sozinho ao abrir."
-}
+{"downloadUrl":"https://github.com/GabrielMichell/br-patch-hub/releases/download/v3.2.4/BR-Patch-Hub.exe","notes":"Capas dos jogos em alta qualidade, direto da Steam, e o que mudou em cada tradução agora fica sempre visível na tela do jogo.","releaseUrl":"https://github.com/GabrielMichell/br-patch-hub/releases/tag/v3.2.4","sha256":"FD850F48C7CA186C20266FD24F4176ACBA37D00B0C8CCE8F18C4FF5763A2D096","version":"3.2.4"}
