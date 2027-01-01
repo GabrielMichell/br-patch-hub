@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BR Patch Hub</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/app-logo.png" alt="">
+      <div>
+        <div class="brand-title">BR PATCH HUB <span class="ver-pill" id="appVersion">v3.3.0</span></div>
+        <div class="brand-sub">Traduções, correções e mods para seus jogos</div>
+      </div>
+    </div>
+    <div class="top-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="topSearch" type="text" placeholder="Buscar jogos, traduções ou mods...">
+    </div>
+    <nav id="topMenu">
+      <button data-view="biblioteca" class="active"><img src="assets/menu-biblioteca.png" alt="">Biblioteca</button>
+      <button data-view="escanear"><img src="assets/menu-escanear.png" alt="">Escanear Jogos</button>
+      <button data-view="config"><img src="assets/menu-config.png" alt="">Configurações</button>
+      <button data-view="ajuda"><img src="assets/menu-ajuda.png" alt="">Ajuda</button>
+    </nav>
+    <button id="profile" title="Abrir o GitHub do Gabriel Michel">
+      <img src="assets/gm-logo.png" alt="">
+      <span class="profile-text"><strong>Gabriel Michel <i class="check">✓</i></strong><small>@GabrielMichell</small></span>
+    </button>
+  </header>
+
+  <main id="mainView">
+    <aside id="sidebar">
+      <div class="side-head"><h2>BIBLIOTECA</h2><span id="gameCount">18 jogos</span></div>
+      <div id="filters">
+        <button data-filter="todos" class="active">Todos (18)</button>
+        <button data-filter="instalados">Instalados (2)</button>
+        <button data-filter="atualizaveis">Atualizáveis (0)</button>
+        <button data-filter="nao">Não Instalados (16)</button>
+      </div>
+      <div class="side-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="sideSearch" type="text" placeholder="Buscar jogo...">
+        <span class="filter-ico" title="Filtrar">☰</span>
+      </div>
+      <div id="gameList"></div>
+      <div id="counters">
+        <div class="counter"><img src="assets/counter-games.png" alt=""><div><b class="c-blue" id="countGames">18</b><small>Jogos</small></div></div>
+        <div class="counter"><img src="assets/counter-installed.png" alt=""><div><b class="c-green" id="countInstalled">2</b><small>Instalados</small></div></div>
+        <div class="counter"><img src="assets/counter-available.png" alt=""><div><b class="c-blue" id="countAvailable">1</b><small>Disponíveis</small></div></div>
+      </div>
+      <div id="sideFoot"><span class="ok" id="generalStatus">Tudo atualizado!</span> · <span id="lastCheck">Última verificação: —</span></div>
+    </aside>
+
+    <section id="detail">
+      <div id="banner">
+        <img id="bannerArt" alt="">
+        <div class="banner-shade"></div>
+        <img id="bannerCover" alt="">
+        <div class="banner-text">
+          <h1 id="bannerTitle">Alice: Madness Returns</h1>
+          <div class="banner-genre" id="bannerGenre">Ação • Aventura • Terror Psicológico</div>
+          <div class="banner-version" id="bannerVersion">Tradução PT-BR • v1.0.0</div>
+          <div class="banner-desc" id="bannerDesc">Tradução em português, com backup e restauração seguros</div>
+          <button id="locateBtn" class="locate hidden">📁 Localizar jogo manualmente<small id="locateHint">Jogo não encontrado automaticamente. Localize a pasta manualmente se instalado.</small></button>
+        </div>
+        <span id="bannerStatus" class="status-pill">● Não instalado</span>
+      </div>
+
+      <nav id="tabs">
+        <button data-tab="traducao" class="active"><img src="assets/tab-traducao.png" alt="">Tradução</button>
+        <button data-tab="mods"><img src="assets/tab-mods.png" alt="">Mods</button>
+        <button data-tab="comunidade"><img src="assets/tab-comunidade.png" alt="">Comunidade</button>
+        <button data-tab="arquivos"><img src="assets/tab-arquivos.png" alt="">Arquivos</button>
+      </nav>
+
+      <div id="tabTraducao">
+        <div id="cardsRow">
+          <div class="card" id="translationCard"></div>
+          <div class="card" id="modsCard"></div>
+        </div>
+        <button id="installBtn"></button>
+        <div id="actionsRow">
+          <button class="action act-verify" id="verifyBtn"><img src="assets/action-verificar.png" alt=""><span><b>Verificar Arquivos</b><small>Integridade de arquivos</small></span></button>
+          <button class="action act-restore" id="restoreBtn"><img src="assets/action-restaurar.png" alt=""><span><b>Restaurar Original</b><small>Voltar ao jogo original</small></span></button>
+          <button class="action act-remove" id="removeBtn"><img src="assets/action-desinstalar.png" alt=""><span><b>Desinstalar</b><small>Remover tradução e arquivos</small></span></button>
+        </div>
+        <div id="aboutRow">
+          <div class="card" id="aboutCard">
+            <h3 id="aboutTitle">SOBRE A TRADUÇÃO</h3>
+            <div class="about-tabs">
+              <button data-about="geral" class="active">Visão Geral</button>
+              <button data-about="notas">Notas da Versão</button>
+              <button data-about="creditos">Créditos</button>
+            </div>
+            <div id="aboutBody"></div>
+            <div class="about-links">
+              <button id="githubLink">↗ Ver no GitHub</button>
+              <button id="reportLink" class="warn">⚠ Reportar problema</button>
+            </div>
+          </div>
+          <div class="card" id="techCard">
+            <h3>DETALHES TÉCNICOS</h3>
+            <div id="techRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabPanel" class="hidden"></div>
+    </section>
+  </main>
+
+  <section id="screenView" class="hidden"></section>
+
+  <footer id="footer">
+    <span id="footLeft"></span>
+    <span id="footRight">v3.3.0 &nbsp;•&nbsp; Conectado ao GitHub &nbsp;•&nbsp; <button id="logLink">Ver log</button></span>
+  </footer>
+</div>
+
+<div id="progressOverlay" class="hidden">
+  <div class="progress-box">
+    <h3 id="progressTitle">Trabalhando...</h3>
+    <p id="progressMsg">Preparando...</p>
+    <div class="progress-bar"><div id="progressFill"></div></div>
+    <div id="progressPct"></div>
+  </div>
+</div>
+<div id="modalOverlay" class="hidden">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <div class="modal-btns">
+      <button id="modalCancel">Cancelar</button>
+      <button id="modalExtra" class="hidden">Opção</button>
+      <button id="modalOk" class="primary">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
