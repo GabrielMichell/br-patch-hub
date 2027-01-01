@@ -219,6 +219,8 @@ public sealed class MainForm : Form
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd($"BR-Patch-Hub/{AppConstants.AppVersion}");
             var candidates = new List<string>();
+            var highRes = await TryGetHighResCoverUrlAsync(client, item.SteamAppId);
+            if (!string.IsNullOrWhiteSpace(highRes)) candidates.Add(highRes);
             var current = await TryGetCurrentCoverUrlAsync(client, item.SteamAppId);
             if (!string.IsNullOrWhiteSpace(current)) candidates.Add(current);
             candidates.Add($"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.SteamAppId}/header.jpg");
@@ -240,6 +242,30 @@ public sealed class MainForm : Form
         }
         catch { }
         return null;
+    }
+
+    // A capa "header" da loja tem só 460x215 e borra ao esticar na tela. A mesma
+    // arte existe em dobro (header_2x, 920x430) nos assets da loja; buscamos ela
+    // primeiro e, se não existir, caímos para a capa comum sem quebrar nada.
+    private async Task<string?> TryGetHighResCoverUrlAsync(HttpClient client, string steamAppId)
+    {
+        try
+        {
+            if (!long.TryParse(steamAppId, out var appId) || appId <= 0) return null;
+            var input = "{\"ids\":[{\"appid\":" + appId + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},\"data_request\":{\"include_assets\":true}}";
+            var json = await client.GetStringAsync($"https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json={Uri.EscapeDataString(input)}", _closing.Token);
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty("response", out var response)) return null;
+            if (!response.TryGetProperty("store_items", out var items) || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() == 0) return null;
+            if (!items[0].TryGetProperty("assets", out var assets)) return null;
+            if (!assets.TryGetProperty("asset_url_format", out var formatElement) || !assets.TryGetProperty("header_2x", out var headerElement)) return null;
+            var format = formatElement.GetString(); var header = headerElement.GetString();
+            if (string.IsNullOrWhiteSpace(format) || string.IsNullOrWhiteSpace(header)) return null;
+            if (!format.Contains("${FILENAME}") || format.Contains("://") || header.Contains("://") || header.Contains("..")) return null;
+            var url = "https://shared.akamai.steamstatic.com/store_item_assets/" + format.Replace("${FILENAME}", header);
+            return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase) ? url : null;
+        }
+        catch { return null; }
     }
 
     private async Task<string?> TryGetCurrentCoverUrlAsync(HttpClient client, string steamAppId)
