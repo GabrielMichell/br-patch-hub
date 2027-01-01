@@ -133,14 +133,16 @@
       "id": "metro-last-light-ptbr",
       "game": "Metro: Last Light Complete Edition",
       "language": "pt-BR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "changelog": [
-        "Primeira versão pública da tradução PT-BR",
-        "Instalação pelo BR Patch Hub, com backup antes de aplicar"
+        "Revisão completa dos textos: 11.736 textos únicos revisados e 1.871 corrigidos.",
+        "Dicas e descrição de missão cortadas completadas, teclas das dicas corrigidas e inglês que sobrou nos créditos e falas traduzido.",
+        "Termos uniformizados: Ranger/Modo Ranger, Uhlman, Vigias, Sombrio e Nosalis; 4 textos de conquista que faltavam adicionados.",
+        "Instalação pelo BR Patch Hub, com backup antes de aplicar. Jogue com o idioma do jogo em inglês."
       ],
       "packageType": "zip",
       "description": "Pacote manual interno. O BR Patch Hub cria o backup e aplica o complemento nos arquivos VFS sem executar o instalador.",
-      "releaseUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/tag/v1.0.0",
+      "releaseUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/tag/v1.1.0",
       "steamAppId": "43160",
       "folderHints": [
         "Metro Last Light"
@@ -165,9 +167,9 @@
       "assets": [
         {
           "role": "package",
-          "fileName": "Metro-Last-Light-PTBR-v1.0.0-manual.zip",
-          "downloadUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/download/v1.0.0/Metro-Last-Light-PTBR-v1.0.0-manual.zip",
-          "sha256": "461f00a1f44cab86978448006a62103b379c7382f6bc87b52efbf4c19fa5461d"
+          "fileName": "Metro-Last-Light-PTBR-v1.1.0-manual.zip",
+          "downloadUrl": "https://github.com/GabrielMichell/metro-last-light-ptbr/releases/download/v1.1.0/Metro-Last-Light-PTBR-v1.1.0-manual.zip",
+          "sha256": "07dfc8728963b422f63a5b8767ff6c4d8733acfa4503067154abb46c8976a859"
         }
       ]
     },
